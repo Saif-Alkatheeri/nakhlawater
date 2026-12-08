@@ -3,8 +3,12 @@
 
 // API base: same origin when served by the FastAPI app; override with
 // window.NAKHLA_API for a separately hosted frontend (e.g. GitHub Pages).
+// On GitHub Pages the page loads instantly (it never sleeps) and talks to the
+// API on Render.
 const API_BASE =
-  window.NAKHLA_API ?? (location.protocol === "file:" ? "http://127.0.0.1:8000" : "");
+  window.NAKHLA_API ??
+  (location.protocol === "file:" ? "http://127.0.0.1:8000"
+    : location.hostname.endsWith("github.io") ? "https://nakhlawater.onrender.com" : "");
 
 const LIWA = [23.1, 53.77];
 const PPM_PER_DS_M = 640; // FAO: TDS (ppm) ≈ 640 × EC (dS/m)
@@ -881,5 +885,16 @@ function renderCard(data) {
 
 // ---------- Start ----------
 applyLang(restore());
-// Wake the (free, sleeping) server while the user is still drawing.
-fetch(`${API_BASE}/health`).catch(() => {});
+// Wake the (free, sleeping) server while the user is still drawing, and say
+// so if it is slow, so the app never looks broken.
+(function wakeServer() {
+  const note = $("serverNote");
+  const shown = setTimeout(() => { note.textContent = t("waking_banner"); note.hidden = false; }, 2500);
+  const done = () => {
+    clearTimeout(shown);
+    if (!note.hidden) { note.textContent = t("server_ready"); note.classList.add("ok"); setTimeout(() => (note.hidden = true), 2500); }
+  };
+  const ping = (left) => fetch(`${API_BASE}/health`).then((r) => (r.ok ? done() : Promise.reject()))
+    .catch(() => (left > 0 ? setTimeout(() => ping(left - 1), 5000) : null));
+  ping(18);
+})();

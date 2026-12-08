@@ -149,6 +149,8 @@ const STRINGS = {
     footer: "Free and open source. Results are estimates; they do not replace advice from ADAFSA or an agronomist.",
 
     intro: "3 steps: draw your farm → enter palms and water → get a safe schedule for your worker.",
+    waking_banner: "⏳ Starting the free server… this can take up to a minute the first time. You can start drawing your farm.",
+    server_ready: "✓ Server ready.",
     waking: "Starting the server… the first use can take up to a minute.",
 
     unit_s: "s",
@@ -324,6 +326,8 @@ const STRINGS = {
     footer: "مجاني ومفتوح المصدر. النتايج تقديرية وما تغني عن نصيحة جهاز أبوظبي للزراعة والسلامة الغذائية أو مهندس زراعي.",
 
     intro: "3 خطوات: ارسم مزرعتك ← اكتب عدد النخل والماي ← خذ جدول ري آمن للعامل.",
+    waking_banner: "⏳ قاعدين نشغّل السيرفر المجاني… أول مرة ممكن ياخذ لين دقيقة. تقدر تبدا ترسم مزرعتك.",
+    server_ready: "✓ السيرفر جاهز.",
     waking: "قاعدين نشغّل السيرفر… أول مرة ممكن تاخذ لين دقيقة.",
 
     unit_s: "ث",
