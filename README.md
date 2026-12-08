@@ -13,6 +13,11 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 *Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"*
 
+### 👉 [Try it live: nakhlawater.onrender.com](https://nakhlawater.onrender.com)
+
+<img src="docs/qr.png" width="140" alt="QR code linking to nakhlawater.onrender.com" /><br/>
+<sub>Scan on a phone. Free hosting sleeps when idle, so the first load can take up to a minute.</sub>
+
 </div>
 
 ![NakhlaWater on a phone: draw the farm, get the safe water range and savings, send a schedule card to the worker in their language](docs/phone-flow.jpg)
@@ -88,7 +93,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Phone-first interface, Arabic interface, 6-language worker card | ✅ done (translations awaiting [native-speaker review](docs/translations.md)) |
 | Sentinel-2 satellite check: weaker zones, image date, trend (relative only) | ✅ done |
 | Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 12–13 Dec |
-| Public deployment ([render.yaml](render.yaml)) | 🔄 in progress |
+| Public deployment: [nakhlawater.onrender.com](https://nakhlawater.onrender.com) | ✅ live |
 | 2-minute demo video | ⏳ by 19 Dec |
 | One-week trial on a real farm: before/after litres and pump hours | ⏳ |
 
