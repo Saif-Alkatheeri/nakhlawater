@@ -19,6 +19,7 @@ Thumbs.db
 
 # Private working notes (strategy, personal details): keep local
 CLAUDE.md
+private/
 
 # Secrets (never commit)
 .env

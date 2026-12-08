@@ -7,9 +7,9 @@ How NakhlaWater is tested with real farm owners and farm workers. A full visit t
 The owner does not need to be at the farm: the farm can be drawn from home on the satellite map.
 
 1. **Consent** (1 min): read the consent line below; a "yes" in WhatsApp counts as the record.
-2. **Owner uses the app** (10 min): tasks T1–T5 below on their own phone, thinking aloud. For T3, the worker does the bucket test at the farm and sends the seconds on WhatsApp, or the owner uses the default.
+2. **Owner uses the app** (10 min): tasks T1–T6 below on their own phone, thinking aloud. For T3, the worker does the bucket test at the farm and sends the seconds on WhatsApp, or the owner uses the default.
 3. **Worker reads the card** (5 min): the owner forwards the card; ask the worker the three Part D questions by voice note or call, in their language.
-4. **Two questions** (2 min): "Would you follow this for a week?" and "What would make you trust it more?"
+4. **Three questions** (3 min): "Do the orange (weaker) parts on the map match the weaker parts of your farm?", "Would you follow this for a week?" and "What would make you trust it more?"
 5. **Record**: screenshots of the result and card, the worker's replies, and one quote. Fill in the results table.
 
 ## Who we test with
@@ -66,6 +66,7 @@ Ask the owner to speak their thoughts while using it. **Don't help unless they a
 | T3. Do the bucket test with the in-app timer | Seconds filled in |
 | T4. Read the result. Ask: "What does this number mean for your farm?" | Explains it in their own words |
 | T5. Send the worker card on WhatsApp | Card arrives on the worker's phone |
+| T6. Look at the satellite check. Ask: "Do the orange parts match the weaker parts of your farm?" | Answer recorded: matches / partly / no, and why (weak palms, missing palms, no ground cover) |
 
 After each task, ask: "How easy was that, from 1 (very hard) to 5 (very easy)?"
 
@@ -75,7 +76,7 @@ Give the worker the card in **their** language, on their own phone if possible. 
 
 1. "What time will you open valve 2?"
 2. "For how many minutes?"
-3. "What should you do if you think it is too short?"
+3. "What should you do if you think it is too short?" (Correct: never go below the minimum on the card; if palms look weak, tell the owner.)
 4. "Is anything on this card confusing?"
 
 Record each answer as correct, partly correct or wrong, and note the language used. **This is the key evidence that the multilingual card works.**
@@ -101,10 +102,10 @@ Record each answer as correct, partly correct or wrong, and note the language us
 
 ## Results table
 
-| # | Date | Location | Role | Language | Tasks passed (T1–T5) | Worker questions correct | Ease (avg 1–5) | Key quote | Changes made |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | | |
-| 2 | | | | | | | | | |
+| # | Date | Location | Role | Language | Tasks passed (T1–T6) | Worker questions correct | Zones match? | Ease (avg 1–5) | Key quote | Changes made |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | | | | |
+| 2 | | | | | | | | | | |
 
 ---
 
@@ -122,6 +123,7 @@ Water EC: ______ dS/m   (meter: ____________)   or TDS: ______ ppm
 Owner tasks (✓ / stuck / failed, ease 1-5):
  T1 draw farm ______  T2 inputs ______  T3 bucket timer ______
  T4 explain result ______  T5 WhatsApp card ______
+ T6 orange zones match farm?  yes / partly / no   Why:
 Where did they get stuck?
 
 Worker card:  Q1 valve-2 time ____  Q2 minutes ____  Q3 too short? ____
