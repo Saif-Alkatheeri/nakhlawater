@@ -49,7 +49,7 @@ flowchart LR
 | 🗺️ **Draw your farm** | on satellite imagery, or tap *My location* when standing on the farm |
 | 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's exact location (Open-Meteo, no key) |
 | 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula |
-| 🛰️ **Satellite check** | a recent Sentinel-2 image flags farm zones that look weaker than the rest of the same farm, with image date and a one-month trend (relative only, never used for litres) |
+| 🛰️ **Satellite check** | the last 3 clear Sentinel-2 passes, combined so one dusty day can't fake a problem, flag zones that look weaker than the rest of the same farm, with dates and a one-month trend (relative only, never used for litres) |
 | 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
 | 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
 | 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
@@ -106,7 +106,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 48 tests
+python -m pytest                       # 54 tests
 python -m uvicorn app.main:app --port 8000
 ```
 
@@ -143,7 +143,7 @@ backend/app/
   schedule.py      litres → minutes per valve, worker schedule
   ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     48 tests (no network calls)
+backend/tests/     54 tests (no network calls)
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
 docs/              method, field-testing protocol, translations

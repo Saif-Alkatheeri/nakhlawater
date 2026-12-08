@@ -16,9 +16,9 @@ from app.ndvi import (
 TODAY = date(2026, 12, 8)
 
 
-def s(day, cloud=1.0, id_=None):
+def s(day, cloud=1.0, id_=None, tile=""):
     d = date.fromisoformat(day)
-    return SceneMeta(id_ or day, d, cloud)
+    return SceneMeta(id_ or day, d, cloud, tile)
 
 
 def test_select_newest_recent_scene():
@@ -119,6 +119,63 @@ def test_cells_are_clipped_to_farm_and_shares_sum_to_100():
     assert areas[1] == pytest.approx(450, rel=0.02)   # clipped to 15x30
     shares = area_shares(fc)
     assert shares["weaker"] == 67 and sum(shares.values()) == 100
+
+
+def test_composite_uses_recent_dates_on_the_same_tile():
+    from app.ndvi import select_composite
+    scenes = [s("2026-12-06", tile="A"), s("2026-12-06", tile="B", id_="b6"), s("2026-12-01", tile="A"),
+              s("2026-11-28", tile="A"), s("2026-11-26", tile="A"), s("2026-11-30", cloud=60, tile="A"),
+              s("2026-12-03", tile="B", id_="b3")]
+    used = select_composite(scenes, scenes[0])
+    assert [u.day.isoformat() for u in used] == ["2026-12-06", "2026-12-01", "2026-11-28"]
+    assert all(u.tile == "A" for u in used)
+
+
+def test_composite_ignores_dates_too_far_back():
+    from app.ndvi import select_composite
+    scenes = [s("2026-12-06", tile="A"), s("2026-11-10", tile="A")]
+    assert len(select_composite(scenes, scenes[0])) == 1
+
+
+def test_one_hazy_date_cannot_fake_a_weak_zone():
+    from app.ndvi import composite
+    clear = np.full((6, 6), 0.40, dtype="float32")
+    hazy = clear.copy()
+    hazy[0:3, 0:3] = 0.15                       # dust over one corner on one day only
+    ones = np.ones((6, 6), dtype=bool)
+    ndvi, valid = composite([hazy, clear, clear], [ones, ones, ones])
+    res = classify_cells(ndvi, valid, cell_px=3)
+    assert all(c["cls"] == "typical" for c in res["cells"])
+
+
+def test_composite_fills_a_cloudy_pixel_from_other_dates():
+    from app.ndvi import composite
+    a = np.full((2, 2), 0.3, dtype="float32")
+    va = np.ones((2, 2), dtype=bool)
+    va[0, 0] = False                            # cloud on the newest date
+    b = np.full((2, 2), 0.5, dtype="float32")
+    ndvi, valid = composite([a, b], [va, np.ones((2, 2), dtype=bool)])
+    assert valid.all() and ndvi[0, 0] == pytest.approx(0.5) and ndvi[1, 1] == pytest.approx(0.4)
+
+
+def test_edge_pixels_are_skipped_unless_farm_is_too_narrow():
+    from app.ndvi import pick_core
+    inside = np.zeros((10, 10), dtype=bool)
+    inside[1:9, 1:9] = True                     # 64 px farm
+    core = np.zeros_like(inside)
+    core[2:8, 2:8] = True                       # 36 px fully inside
+    assert (pick_core(inside, core) == core).all()
+    thin = np.zeros_like(inside)
+    thin[4, 2:8] = True                         # only 6 core px: fall back
+    assert (pick_core(inside, thin) == inside).all()
+
+
+def test_tile_with_more_dates_is_preferred_and_trend_uses_same_tile():
+    scenes = [s("2026-12-06", tile="B", id_="b"), s("2026-12-06", tile="A", id_="a"),
+              s("2026-12-01", tile="A"), s("2026-11-01", tile="B", id_="pb"), s("2026-10-30", tile="A", id_="pa")]
+    scene, _ = select_scene(scenes, TODAY)
+    assert scene.tile == "A"
+    assert select_previous(scenes, scene.day, tile="A").id == "pa"
 
 
 def test_farm_key_stable():

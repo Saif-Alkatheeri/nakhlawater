@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import warnings
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -29,11 +30,18 @@ SPARSE_NDVI = 0.12      # farm median below this: little green canopy
 REL_DIFF = 0.05         # absolute NDVI difference to call a cell weaker/stronger
 REL_FRAC = 0.15         # ... and at least 15% different from the farm median
 TREND_DIFF = 0.03
+COMPOSITE_MAX = 3       # combine up to 3 clear dates ...
+COMPOSITE_DAYS = 12     # ... from the 12 days up to the newest, so one dusty or hazy day can't fake a weak zone
+EDGE_BUFFER_M = 5       # half a pixel: skip edge pixels that mix the farm with sand outside
 # Baseline 04.00+ (since 2022) L2A reflectance = (DN - 1000) / 10000
 BOA_OFFSET = 1000
 # Scene classification classes to drop: no data, saturated, dark/shadow,
 # cloud shadow, medium/high cloud, cirrus.
 SCL_BAD = (0, 1, 2, 3, 8, 9, 10)
+
+# rasterio's geometry_mask warns about its own scratch raster even though we pass
+# the transform explicitly (masks verified pixel-exact); keep the logs clean.
+warnings.filterwarnings("ignore", message="Dataset has no geotransform", module="rasterio")
 
 SOURCE = "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer (NDVI, 10 m), relative comparison only"
 
@@ -47,6 +55,7 @@ class SceneMeta:
     id: str
     day: date
     cloud: float
+    tile: str = ""   # MGRS tile: scenes on the same tile share one pixel grid
 
 
 def select_scene(scenes: list[SceneMeta], today: date) -> tuple[SceneMeta | None, str]:
@@ -54,18 +63,53 @@ def select_scene(scenes: list[SceneMeta], today: date) -> tuple[SceneMeta | None
     ok = [s for s in scenes if s.cloud < MAX_CLOUD and 0 <= (today - s.day).days <= MAX_AGE_DAYS]
     if not ok:
         return None, "none"
-    best = max(ok, key=lambda s: (s.day, -s.cloud))
+    # Farms near a tile edge appear on two tiles: prefer the one with more clear dates.
+    per_tile = {t: sum(1 for s in ok if s.tile == t) for t in {s.tile for s in ok}}
+    best = max(ok, key=lambda s: (s.day, per_tile[s.tile], -s.cloud))
     return best, "recent" if (today - best.day).days <= RECENT_DAYS else "older"
 
 
-def select_previous(scenes: list[SceneMeta], current: date) -> SceneMeta | None:
-    """A clear scene about a month before the current one, for the trend."""
+def select_previous(scenes: list[SceneMeta], current: date, tile: str | None = None) -> SceneMeta | None:
+    """A clear scene about a month before the current one, for the trend.
+    Prefers the same tile, so the same pixels can be compared."""
     lo, hi = TREND_GAP_DAYS
     ok = [s for s in scenes if s.cloud < MAX_CLOUD and lo <= (current - s.day).days <= hi]
     if not ok:
         return None
     target = (lo + hi) / 2
-    return min(ok, key=lambda s: (abs((current - s.day).days - target), s.cloud))
+    return min(ok, key=lambda s: (tile is not None and s.tile != tile,
+                                  abs((current - s.day).days - target), s.cloud))
+
+
+def select_composite(scenes: list[SceneMeta], newest: SceneMeta) -> list[SceneMeta]:
+    """The newest scene plus up to COMPOSITE_MAX-1 earlier clear dates on the same
+    tile (same pixel grid) within COMPOSITE_DAYS. One scene per date, newest first."""
+    picked = {newest.day: newest}
+    for s in sorted(scenes, key=lambda s: (s.day, -s.cloud), reverse=True):
+        if len(picked) >= COMPOSITE_MAX:
+            break
+        gap = (newest.day - s.day).days
+        if s.tile == newest.tile and s.cloud < MAX_CLOUD and 0 < gap <= COMPOSITE_DAYS and s.day not in picked:
+            picked[s.day] = s
+    return sorted(picked.values(), key=lambda s: s.day, reverse=True)
+
+
+def composite(ndvis: list[np.ndarray], valids: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    """Per-pixel median over the dates where that pixel was clear. A single
+    dusty, hazy or partly cloudy date then can't make a zone look weak."""
+    stack = np.stack([np.where(v & np.isfinite(n), n, np.nan) for n, v in zip(ndvis, valids)])
+    valid = np.isfinite(stack).any(axis=0)
+    out = np.full(stack.shape[1:], np.nan, dtype="float32")
+    if valid.any():
+        out[valid] = np.nanmedian(stack[:, valid], axis=0)
+    return out, valid
+
+
+def pick_core(inside: np.ndarray, core: np.ndarray) -> np.ndarray:
+    """Use only pixels fully inside the farm (core) unless that leaves too few,
+    e.g. on a very narrow farm; then fall back to all pixels inside."""
+    n_in, n_core = int(inside.sum()), int(core.sum())
+    return core if n_core >= max(12, 0.4 * n_in) else inside
 
 
 def to_ndvi(red_dn: np.ndarray, nir_dn: np.ndarray) -> np.ndarray:
@@ -162,7 +206,8 @@ def search_scenes(geometry: dict, today: date, days_back: int = MAX_AGE_DAYS + T
     items = {}
     for it in search.items():
         items[it.id] = it
-    metas = [SceneMeta(it.id, it.datetime.date(), float(it.properties.get("eo:cloud_cover", 100))) for it in items.values()]
+    metas = [SceneMeta(it.id, it.datetime.date(), float(it.properties.get("eo:cloud_cover", 100)),
+                       str(it.properties.get("s2:mgrs_tile", ""))) for it in items.values()]
     return items, metas
 
 
@@ -187,7 +232,13 @@ def read_farm(item, geometry: dict) -> tuple[np.ndarray, np.ndarray, dict]:
             tr = r4.window_transform(win)
             crs = r4.crs
         inside = geometry_mask([g], out_shape=red.shape, transform=tr, invert=True)
-        valid = inside & (red > 0) & (nir > 0)
+        # Pixels whose centre is at least half a pixel from the outline lie fully
+        # inside the farm; edge pixels are part sand and would look falsely weak.
+        from shapely.geometry import mapping, shape
+        shrunk = shape(g).buffer(-EDGE_BUFFER_M)
+        core = (geometry_mask([mapping(shrunk)], out_shape=red.shape, transform=tr, invert=True)
+                if not shrunk.is_empty else np.zeros_like(inside))
+        valid = pick_core(inside, core) & (red > 0) & (nir > 0)
         if "SCL" in item.assets:
             with rasterio.open(item.assets["SCL"].href) as rs:
                 # Same ground area as the 10 m window, resampled from the 20 m SCL band.
@@ -243,27 +294,49 @@ def analyze_zones(geometry: dict, today: date | None = None, cache=None) -> dict
     if scene is None:
         return {"status": "no_image", "source": SOURCE}
 
-    key = f"{farm_key(geometry)}:{scene.id}"
+    key = f"v3:{farm_key(geometry)}:{scene.id}"
     if cache and (hit := cache.get(key)):
         return hit
 
     try:
-        ndvi, valid, georef = read_farm(items[scene.id], geometry)
+        from concurrent.futures import ThreadPoolExecutor
+
+        used = select_composite(metas, scene)
+        prev = select_previous(metas, used[-1].day, tile=scene.tile)
+        # The month-earlier view is combined the same way: one odd date must
+        # not raise a false "less green" alarm (seen on a real Liwa farm).
+        prev_used = select_composite(metas, prev) if prev is not None else []
+        to_read = used + prev_used
+        with ThreadPoolExecutor(max_workers=len(to_read)) as pool:
+            reads = list(pool.map(lambda s: read_farm(items[s.id], geometry), to_read))
+        shape0 = reads[0][0].shape
+        # Same tile = same grid; anything else is skipped rather than misaligned.
+        pairs = [(s, r) for s, r in zip(used, reads) if r[0].shape == shape0]
+        used = [s for s, _ in pairs]
+        cur = [r for _, r in pairs]
+        georef = cur[0][2]
+        ndvi, valid = composite([r[0] for r in cur], [r[1] for r in cur])
         res = classify_cells(ndvi, valid)
-        prev = select_previous(metas, scene.day)
         trend = None
-        if prev is not None:
-            p_ndvi, p_valid, _ = read_farm(items[prev.id], geometry)
-            p_v = p_valid & np.isfinite(p_ndvi)
-            p_med = float(np.median(p_ndvi[p_v])) if p_v.any() else None
+        prev_pairs = [(s, r) for s, r in zip(prev_used, reads[-len(prev_used):])] if prev_used else []
+        same_grid = [(s, r) for s, r in prev_pairs if s.tile == scene.tile and r[0].shape == shape0]
+        if same_grid:
+            # Compare the very same pixels in both periods.
+            p_ndvi, p_valid = composite([r[0] for _, r in same_grid], [r[1] for _, r in same_grid])
+            both = valid & p_valid
+            now_med = float(np.median(ndvi[both])) if both.any() else None
+            p_med = float(np.median(p_ndvi[both])) if both.any() else None
             trend = {
-                "previous_date": prev.day.isoformat(),
+                "previous_date": same_grid[0][0].day.isoformat(),
+                "previous_dates": [s.day.isoformat() for s, _ in same_grid],
                 "previous_median": round(p_med, 3) if p_med is not None else None,
-                "direction": trend_direction(res["median"], p_med),
+                "direction": trend_direction(now_med, p_med),
             }
     except Exception as e:
         return {"status": "unavailable", "reason": type(e).__name__, "source": SOURCE}
 
+    if res["status"] == "no_valid_pixels":
+        return {"status": "no_image", "source": SOURCE}
     counts = {k: sum(1 for c in res["cells"] if c["cls"] == k) for k in ("weaker", "typical", "stronger")}
     cells_fc = cells_to_geojson(res["cells"], georef, geometry) if res["status"] == "ok" else None
     confidence = "medium" if freshness == "recent" and res["status"] == "ok" else "low"
@@ -275,7 +348,10 @@ def analyze_zones(geometry: dict, today: date | None = None, cache=None) -> dict
             "age_days": (today - scene.day).days,
             "cloud_pct": round(scene.cloud, 1),
             "freshness": freshness,
+            # All dates combined into this view (newest first).
+            "dates": [s.day.isoformat() for s in used],
         },
+        "edge_pixels_skipped": True,
         "farm_ndvi_median": res["median"],
         "trend": trend,
         "counts": counts,

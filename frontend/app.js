@@ -20,6 +20,7 @@ function applyLang(lang) {
   langSel.value = LANG;
   updateDrawLabel();
   updateAreaOut();
+  showPhotoDate();
   if (timerStart === null) {
     const secs = parseFloat($("seconds").value);
     $("timerOut").textContent = `${(secs > 0 ? secs : 0).toFixed(1)} ${t("unit_s")}`;
@@ -31,14 +32,110 @@ langSel.addEventListener("change", () => applyLang(langSel.value));
 
 // ---------- Map ----------
 const map = L.map("map", { zoomControl: true }).setView(LIWA, 14);
-const imagery = L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  // Esri has no tiles past ~z17 in much of Liwa: upscale z17 instead of showing blanks.
-  { maxZoom: 20, maxNativeZoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }
-).addTo(map);
+const ESRI_IMG = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer";
+// Sharp phone screens get tiles one zoom level more detailed (Leaflet "retina").
+const RETINA = (window.devicePixelRatio || 1) > 1.5;
+// Deepest zoom used for photos where the user is looking. Starts at 17;
+// checkImagery() raises it only where a sharper photo exists AND is not older.
+let nativeZoom = 17;
+const imagery = L.tileLayer(`${ESRI_IMG}/tile/{z}/{y}/{x}`, {
+  // With retina, Leaflet adds 1 to the requested zoom, so cap one lower.
+  maxZoom: RETINA ? 21 : 20,
+  maxNativeZoom: nativeZoom - (RETINA ? 1 : 0),
+  detectRetina: RETINA,
+  attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
+  zIndex: 1,
+}).addTo(map);
+
+function tileXY(lat, lng, z) {
+  const n = 2 ** z, r = (lat * Math.PI) / 180;
+  return [Math.floor(((lng + 180) / 360) * n),
+          Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n)];
+}
+// Esri's "tilemap" says, tile by tile, which zoom levels have real photos.
+// Only raise the zoom if every tile in view has them, so nothing goes blank.
+const depthCache = new Map();
+async function hasPhotos(z, b) {
+  const [x0, y0] = tileXY(b.getNorth(), b.getWest(), z);
+  const [x1, y1] = tileXY(b.getSouth(), b.getEast(), z);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  if (w > 32 || h > 32) return false;
+  const key = `${z}/${y0}/${x0}/${w}/${h}`;
+  if (!depthCache.has(key)) {
+    depthCache.set(key, fetch(`${ESRI_IMG}/tilemap/${z}/${y0}/${x0}/${w}/${h}?f=json`)
+      .then((r) => r.json())
+      .then((j) => !j.adjusted && Array.isArray(j.data) && j.data.length === w * h && j.data.every((d) => d === 1))
+      .catch(() => false));
+  }
+  return depthCache.get(key);
+}
+// Esri serves DIFFERENT photos at different zoom levels. In Liwa the z17 photo
+// is the newest (2024, 31 cm) while z18 is older (2019-2023). Its metadata
+// layers (one per zoom: layer = 28 - zoom) give each photo's date.
+const photoCache = new Map();
+function photoAt(z, ll) {
+  const layer = 28 - z;
+  if (layer < 5 || layer > 18) return Promise.resolve(null);
+  const [x, y] = tileXY(ll.lat, ll.lng, z);
+  const key = `${z}/${x}/${y}`;
+  if (!photoCache.has(key)) {
+    const q = new URLSearchParams({
+      geometry: `${ll.lng.toFixed(5)},${ll.lat.toFixed(5)}`, geometryType: "esriGeometryPoint", inSR: "4326",
+      spatialRel: "esriSpatialRelIntersects", outFields: "SRC_DATE2,SRC_RES", returnGeometry: "false", f: "json",
+    });
+    photoCache.set(key, fetch(`${ESRI_IMG}/${layer}/query?${q}`)
+      .then((r) => r.json())
+      .then((j) => {
+        const a = j.features && j.features[0] && j.features[0].attributes;
+        return a && a.SRC_DATE2 ? { date: a.SRC_DATE2, res: a.SRC_RES } : null;
+      })
+      .catch(() => null));
+  }
+  return photoCache.get(key);
+}
+let photo = null;
+function showPhotoDate() {
+  const p = $("photoDate");
+  if (!p) return;
+  if (!photo || !map.hasLayer(imagery)) { p.hidden = true; return; }
+  const d = new Date(photo.date).toLocaleDateString(`${LANG}-u-nu-latn`, { month: "short", year: "numeric" });
+  p.textContent = t("map_photo", { date: d });
+  p.hidden = false;
+}
+let depthTimer = null;
+function checkImagery() {
+  clearTimeout(depthTimer);
+  depthTimer = setTimeout(async () => {
+    const zoom = map.getZoom();
+    if (zoom < 14 || !map.hasLayer(imagery)) { photo = null; showPhotoDate(); return; }
+    const c = map.getCenter();
+    let z = 17;
+    if (zoom >= 16) {
+      const base = await photoAt(17, c);
+      for (const cand of [18, 19]) {
+        const p = await photoAt(cand, c);
+        // Sharper only if that photo is at least as new: an older photo would mislead.
+        if (!p || !base || p.date < base.date) break;
+        if (!(await hasPhotos(cand, map.getBounds()))) break;
+        z = cand;
+      }
+    }
+    if (z !== nativeZoom) {
+      nativeZoom = z;
+      imagery.options.maxNativeZoom = z - (RETINA ? 1 : 0);
+      // Re-add instead of redraw(): Leaflet's redraw() keeps the old zoom's
+      // wrap grid and would request tiles from the wrong longitude.
+      if (map.hasLayer(imagery)) { map.removeLayer(imagery); map.addLayer(imagery); }
+    }
+    photo = await photoAt(Math.min(zoom + (RETINA ? 1 : 0), nativeZoom), c);
+    showPhotoDate();
+  }, 300);
+}
+map.on("moveend baselayerchange", checkImagery);
+checkImagery();
 const labels = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-  { maxZoom: 20, maxNativeZoom: 17, attribution: "Labels © Esri" }
+  { maxZoom: 20, maxNativeZoom: 17, zIndex: 2, attribution: "Labels © Esri" }
 ).addTo(map);
 const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -138,7 +235,7 @@ function showFarm(geometry, fit = false) {
   farmGeometry = geometry;
   farmLayer.clearLayers();
   const poly = L.geoJSON(geometry, { style: FARM_STYLE }).addTo(farmLayer);
-  if (fit) map.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 17 });
+  if (fit) map.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 18 });
   updateDrawLabel();
   updateAreaOut();
 }
@@ -389,7 +486,10 @@ function renderSat() {
   const z = zones;
   if (z.status === "loading") { box.append(el("p", "hint", t("sat_loading"))); return; }
   if (z.image) {
-    box.append(el("p", "sat-img", t("sat_image", { date: fmtDate(z.image.date), cloud: Math.round(z.image.cloud_pct), age: z.image.age_days })));
+    const dates = z.image.dates || [z.image.date];
+    box.append(el("p", "sat-img", dates.length > 1
+      ? t("sat_images", { from: fmtDate(dates[dates.length - 1]), to: fmtDate(dates[0]), n: dates.length, age: z.image.age_days })
+      : t("sat_image", { date: fmtDate(z.image.date), cloud: Math.round(z.image.cloud_pct), age: z.image.age_days })));
     if (z.image.freshness === "older") box.append(el("p", "warn", t("sat_older")));
   }
   if (z.status === "ok") {
