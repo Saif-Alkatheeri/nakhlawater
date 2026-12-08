@@ -54,7 +54,7 @@ flowchart LR
 | 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
 | 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
 | 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
-| 🌐 **Arabic interface** | full right-to-left Arabic interface for owners |
+| 🌐 **Arabic interface** | full right-to-left Arabic interface, *ماي النخل*, in light Emirati wording that Liwa owners use day to day |
 
 <details open>
 <summary><b>Satellite check on a real Liwa farm (Sentinel-2, 6 Dec 2026)</b></summary>
@@ -106,7 +106,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 47 tests
+python -m pytest                       # 48 tests
 python -m uvicorn app.main:app --port 8000
 ```
 
@@ -143,7 +143,7 @@ backend/app/
   schedule.py      litres → minutes per valve, worker schedule
   ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     47 tests (no network calls)
+backend/tests/     48 tests (no network calls)
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
 docs/              method, field-testing protocol, translations

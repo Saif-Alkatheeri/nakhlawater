@@ -75,9 +75,10 @@ html, body { margin: 0; background: var(--sand); }
 .map-msg {
   position: absolute; z-index: 800; top: 12px; inset-inline: 60px;
   margin: 0; padding: 8px 12px; border-radius: 10px;
-  background: #fff; color: var(--severe); font-weight: 600; text-align: center;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  background: #fff; color: var(--severe); font-weight: 600; text-align: center; line-height: 1.4;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); cursor: pointer;
 }
+.map-msg.info { color: var(--water); }
 #map.drawing, #map.drawing .leaflet-interactive { cursor: crosshair; }
 .leaflet-control-attribution { font-size: 10px; }
 
@@ -103,8 +104,18 @@ input, select {
 input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--water) 35%, transparent); border-color: var(--water); }
 label > span { display: block; font-size: 0.82rem; color: var(--ink-2); margin-bottom: 4px; }
 .row-2 { display: grid; grid-template-columns: 1fr 140px; gap: 8px; }
-.grid-2, .grid-3 { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
-.grid-3 { grid-template-columns: 1fr 1fr 1fr; align-items: end; }
+.grid-2, .grid-3 { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-2 > label, .grid-3 > label { min-width: 0; }
+/* Phone browsers (iOS Safari especially) give date/time inputs their own
+   width, height and centred text, which stretched the start-time box. */
+input[type=time] {
+  -webkit-appearance: none; appearance: none;
+  display: block; min-width: 0; max-width: 100%; height: 46px;
+  text-align: start; line-height: 1.2;
+}
+input[type=time]::-webkit-date-and-time-value { text-align: start; margin: 0; }
+input[type=time]::-webkit-datetime-edit { padding: 0; }
 
 .timer { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .timer-out { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 92px; color: var(--water); }

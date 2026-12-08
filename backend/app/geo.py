@@ -16,6 +16,31 @@ def _ring(geometry: dict) -> list[list[float]]:
     return ring
 
 
+def _cross(o, a, b) -> float:
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def _segments_cross(p1, p2, p3, p4) -> bool:
+    d1, d2 = _cross(p3, p4, p1), _cross(p3, p4, p2)
+    d3, d4 = _cross(p1, p2, p3), _cross(p1, p2, p4)
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+
+def check_simple(geometry: dict) -> None:
+    """Reject outlines whose edges cross (a bow-tie / hourglass), because the
+    area of such a shape is meaningless. The app re-orders corners before
+    sending, so this only guards direct API use."""
+    pts = _ring(geometry)[:-1]
+    n = len(pts)
+    for i in range(n):
+        a1, a2 = pts[i], pts[(i + 1) % n]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue  # these two edges share the first corner
+            if _segments_cross(a1, a2, pts[j], pts[(j + 1) % n]):
+                raise ValueError("the outline crosses itself; tap the corners in order around the farm")
+
+
 def area_m2(geometry: dict) -> float:
     """Polygon area on the sphere (good to <0.5% for farm-sized shapes)."""
     ring = _ring(geometry)

@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from . import constants as C
 from . import ndvi
-from .geo import area_m2, centroid
+from .geo import area_m2, centroid, check_simple
 from .savings import BucketTest, CurrentRoutine, compare, current_use_l_per_palm_week, savings
 from .schedule import build_schedule
 from .water_model import recommend
@@ -64,6 +64,7 @@ def zones(req: ZonesRequest) -> dict:
     """Sentinel-2 relative zones. Sync on purpose: FastAPI runs it in a worker thread,
     so a slow satellite read never blocks /analyze."""
     try:
+        check_simple(req.farm)
         area = area_m2(req.farm)
         centroid(req.farm)
     except (ValueError, TypeError, KeyError, IndexError) as e:
@@ -81,6 +82,7 @@ def health() -> dict:
 @app.post("/analyze")
 async def analyze(req: AnalyzeRequest) -> dict:
     try:
+        check_simple(req.farm)
         area = area_m2(req.farm)
         lat, lon = centroid(req.farm)
     except (ValueError, TypeError, KeyError, IndexError) as e:

@@ -9,6 +9,10 @@ NakhlaWater has two kinds of text:
 
 The card text is kept deliberately short and mostly numbers (valve, clock time, minutes) so it works for readers with limited literacy.
 
+## Arabic style
+
+The Arabic app is called **ماي النخل** ("the palms' water"). Everyday prompts use a light Emirati / Gulf register that Liwa owners speak, for example «كم نخلة عندك؟», «السطل تروس» and «ليش مب أقل؟». Warnings, salinity levels and the method use clear, plain Arabic, so the meaning is never in doubt. Words that differ by region (طوي / بئر, هوز / خرطوم) should be confirmed during field visits.
+
 ## Review status
 
 The non-English texts are first drafts and **must be checked by a native speaker** before the card is given to real workers. A wrong irrigation instruction wastes water or harms palms.

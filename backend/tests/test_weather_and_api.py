@@ -127,6 +127,21 @@ def test_analyze_rejects_bad_polygon():
     assert r.status_code == 422
 
 
+# Same four corners as a square, tapped in the wrong order: an hourglass.
+BOW_TIE = {"type": "Polygon", "coordinates": [[
+    [53.770, 23.100], [53.771, 23.101], [53.771, 23.100], [53.770, 23.101], [53.770, 23.100]]]}
+
+
+def test_crossed_outline_is_rejected():
+    from app.geo import check_simple
+    check_simple(SQUARE)  # a normal outline passes
+    with pytest.raises(ValueError, match="crosses itself"):
+        check_simple(BOW_TIE)
+    client = TestClient(main.app)
+    assert client.post("/analyze", json={"farm": BOW_TIE, "palm_count": 10}).status_code == 422
+    assert client.post("/zones", json={"farm": BOW_TIE}).status_code == 422
+
+
 @pytest.fixture
 def anyio_backend():
     return "asyncio"

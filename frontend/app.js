@@ -20,6 +20,10 @@ function applyLang(lang) {
   langSel.value = LANG;
   updateDrawLabel();
   updateAreaOut();
+  if (timerStart === null) {
+    const secs = parseFloat($("seconds").value);
+    $("timerOut").textContent = `${(secs > 0 ? secs : 0).toFixed(1)} ${t("unit_s")}`;
+  }
   if (lastData) renderResult(lastData);
   save();
 }
@@ -79,6 +83,38 @@ function updateAreaOut() {
   }
 }
 
+// --- Keep the outline a proper shape (no "hourglass" / bow-tie) ---
+function cross(o, a, b) {
+  return (a.lng - o.lng) * (b.lat - o.lat) - (a.lat - o.lat) * (b.lng - o.lng);
+}
+function segmentsCross(p1, p2, p3, p4) {
+  const d1 = cross(p3, p4, p1), d2 = cross(p3, p4, p2), d3 = cross(p1, p2, p3), d4 = cross(p1, p2, p4);
+  return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 !== 0 && d2 !== 0 && d3 !== 0 && d4 !== 0;
+}
+function selfIntersects(pts) {
+  const n = pts.length;
+  if (n < 4) return false;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue; // neighbouring edges share a corner
+      if (segmentsCross(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return true;
+    }
+  }
+  return false;
+}
+// Re-order corners around their centre: turns any crossed 4-corner shape into a proper one.
+function sortAroundCentre(pts) {
+  const c = { lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng: pts.reduce((s, p) => s + p.lng, 0) / pts.length };
+  return [...pts].sort((a, b) => Math.atan2(a.lat - c.lat, a.lng - c.lng) - Math.atan2(b.lat - c.lat, b.lng - c.lng));
+}
+function untangle() {
+  if (selfIntersects(corners)) {
+    corners = sortAroundCentre(corners);
+    return true;
+  }
+  return false;
+}
+
 function redrawSketch() {
   farmLayer.clearLayers();
   const sketch = { ...FARM_STYLE, interactive: false };
@@ -120,6 +156,7 @@ $("drawBtn").addEventListener("click", () => {
 $("undoBtn").addEventListener("click", () => { corners.pop(); redrawSketch(); });
 $("finishBtn").addEventListener("click", () => {
   if (corners.length < 3) return;
+  untangle();
   setDrawingUI(false);
   showFarm(L.polygon(corners).toGeoJSON().geometry);
   save();
@@ -127,35 +164,51 @@ $("finishBtn").addEventListener("click", () => {
 map.on("click", (e) => {
   if (!drawing) return;
   corners.push(e.latlng);
+  if (untangle()) mapMsg("draw_fixed", 3500, "info");
   redrawSketch();
 });
 
 // ---------- My location ----------
 let youMarker = null;
-function mapMsg(key) {
+let msgTimer = null;
+function mapMsg(key, ms = 6000, kind = "error") {
   const m = $("mapMsg");
   m.textContent = t(key);
+  m.className = `map-msg ${kind}`;
   m.hidden = false;
-  setTimeout(() => (m.hidden = true), 4000);
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => (m.hidden = true), ms);
 }
-$("locateBtn").addEventListener("click", () => {
-  if (!navigator.geolocation) return mapMsg("locate_err");
+$("mapMsg").addEventListener("click", () => ($("mapMsg").hidden = true));
+
+$("locateBtn").addEventListener("click", async () => {
+  if (!navigator.geolocation) return mapMsg("locate_unsupported");
+  // If the browser already knows the answer, explain before (not after) the prompt.
+  try {
+    const p = await navigator.permissions?.query({ name: "geolocation" });
+    if (p?.state === "denied") return mapMsg("locate_denied", 12000);
+    if (p?.state === "prompt") mapMsg("locate_asking", 8000, "info");
+  } catch { /* Permissions API not available: just ask */ }
   navigator.geolocation.getCurrentPosition(
     (pos) => {
+      $("mapMsg").hidden = true;
       const ll = [pos.coords.latitude, pos.coords.longitude];
       map.setView(ll, 17);
       if (youMarker) youMarker.remove();
       youMarker = L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2b7bb9", fillOpacity: 1, interactive: false }).addTo(map);
     },
-    () => mapMsg("locate_err"),
-    { enableHighAccuracy: true, timeout: 10000 }
+    (err) => {
+      const key = err.code === 1 ? "locate_denied" : err.code === 3 ? "locate_timeout" : "locate_unavailable";
+      mapMsg(key, 12000);
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
   );
 });
 
 // ---------- Bucket timer ----------
 let timerStart = null, timerRaf = null;
 function tick() {
-  $("timerOut").textContent = `${((performance.now() - timerStart) / 1000).toFixed(1)} s`;
+  $("timerOut").textContent = `${((performance.now() - timerStart) / 1000).toFixed(1)} ${t("unit_s")}`;
   timerRaf = requestAnimationFrame(tick);
 }
 $("timerBtn").addEventListener("click", () => {
@@ -170,7 +223,7 @@ $("timerBtn").addEventListener("click", () => {
     cancelAnimationFrame(timerRaf);
     const secs = (performance.now() - timerStart) / 1000;
     timerStart = null;
-    $("timerOut").textContent = `${secs.toFixed(1)} s`;
+    $("timerOut").textContent = `${secs.toFixed(1)} ${t("unit_s")}`;
     $("seconds").value = secs.toFixed(1);
     btn.dataset.i18n = "timer_start";
     btn.textContent = t("timer_start");
@@ -181,7 +234,7 @@ $("timerBtn").addEventListener("click", () => {
 $("timerReset").addEventListener("click", () => {
   cancelAnimationFrame(timerRaf);
   timerStart = null;
-  $("timerOut").textContent = "0.0 s";
+  $("timerOut").textContent = `0.0 ${t("unit_s")}`;
   const btn = $("timerBtn");
   btn.dataset.i18n = "timer_start";
   btn.textContent = t("timer_start");
@@ -410,7 +463,7 @@ function renderResult(data) {
     seg.style.flexGrow = String(v);
     bar.append(seg);
     const li = el("li");
-    li.append(el("span", `dot ${k}`), el("span", null, `${label} ~${fmt(v)} L`));
+    li.append(el("span", `dot ${k}`), el("span", null, `${label} ~${fmt(v)} ${t("unit_l")}`));
     legend.append(li);
   }
   out.append(bar, legend);
@@ -470,8 +523,18 @@ function renderResult(data) {
   const src = el("details", "sources");
   src.append(el("summary", null, t("sources")));
   const ul = el("ul");
-  for (const s of r.sources) ul.append(el("li", null, s.source));
-  ul.append(el("li", null, w.source));
+  // Translated in the app (the API's English text is only a fallback).
+  for (const s of r.sources) {
+    const key = s.item === "et0" ? (w.is_fallback ? "src_et0_fallback" : "src_et0_live") : `src_${s.item}`;
+    ul.append(el("li", null, STRINGS.en[key] ? t(key) : s.source));
+  }
+  const li = el("li");
+  const a = el("a", null, t("src_method_link"));
+  a.href = "https://github.com/Saif-Alkatheeri/nakhlawater/blob/main/docs/METHOD.md";
+  a.target = "_blank";
+  a.rel = "noopener";
+  li.append(a);
+  ul.append(li);
   src.append(ul);
   out.append(src);
 
@@ -509,7 +572,7 @@ function renderCard(data) {
   pick.append(el("span", null, t("card_lang")));
   const sel = el("select");
   for (const [code, w] of Object.entries(WORKER)) {
-    const o = el("option", null, w.name);
+    const o = el("option", null, t(`wl_${code}`));
     o.value = code;
     sel.append(o);
   }
