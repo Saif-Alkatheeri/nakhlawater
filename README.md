@@ -13,10 +13,10 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 *Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"*
 
-### 👉 [Try it live: nakhlawater.onrender.com](https://nakhlawater.onrender.com)
+### 👉 [Try it live: saif-alkatheeri.github.io/nakhlawater](https://saif-alkatheeri.github.io/nakhlawater/)
 
-<img src="docs/qr.png" width="140" alt="QR code linking to nakhlawater.onrender.com" /><br/>
-<sub>Scan on a phone. Free hosting sleeps when idle, so the first load can take up to a minute.</sub>
+<img src="docs/qr.png" width="140" alt="QR code linking to saif-alkatheeri.github.io/nakhlawater" /><br/>
+<sub>Scan on a phone. The page opens instantly; the free API server may need up to a minute to wake for the first calculation, and the page says so.</sub>
 
 </div>
 
@@ -96,7 +96,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
 | Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 12–13 Dec |
-| Public deployment: [nakhlawater.onrender.com](https://nakhlawater.onrender.com) | ✅ live |
+| Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
 | 2-minute demo video | ⏳ by 19 Dec |
 | One-week trial on a real farm: before/after litres and pump hours | ⏳ |
 
