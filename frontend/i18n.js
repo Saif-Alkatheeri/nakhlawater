@@ -32,6 +32,8 @@ const STRINGS = {
     bg_photo_nodate: "Detailed photo",
     bg_week: "This week {date}",
     bg_week_loading: "This week…",
+    bg_week_wait: "Loading this week's satellite image…",
+    bg_week_failed: "This week's satellite image didn't load, so the detailed photo is back. Try again in a minute.",
 
     step1: "Your farm",
     step1_hint: "On the map: tap \"My location\" if you are at the farm, then \"Draw farm\" and tap each corner. If your farm is newer than the photo, switch to \"This week\" at the top of the map, or walk to each corner and tap 📍.",
@@ -209,6 +211,8 @@ const STRINGS = {
     bg_photo_nodate: "صورة واضحة",
     bg_week: "هالأسبوع {date}",
     bg_week_loading: "هالأسبوع…",
+    bg_week_wait: "قاعد نحمّل صورة القمر الصناعي لهالأسبوع…",
+    bg_week_failed: "صورة هالأسبوع ما تحمّلت، فرجعنا للصورة المفصّلة. حاول مرة ثانية بعد دقيقة.",
 
     step1: "مزرعتك",
     step1_hint: "على الخريطة: اضغط «موقعي» إذا انت في المزرعة، بعدها «ارسم المزرعة» واضغط على كل زاوية. إذا مزرعتك أجدد من الصورة، اختار «هالأسبوع» فوق الخريطة، أو امشِ لكل زاوية واضغط 📍.",
