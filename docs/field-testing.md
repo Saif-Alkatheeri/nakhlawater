@@ -1,6 +1,16 @@
 # Field testing protocol
 
-How NakhlaWater is tested with real farm owners and farm workers. Each visit takes about 45 minutes.
+How NakhlaWater is tested with real farm owners and farm workers. A full visit takes about 45 minutes. The short version below takes about 20 minutes and can be done remotely.
+
+## Short version (20 minutes, in person or on a video call)
+
+The owner does not need to be at the farm: the farm can be drawn from home on the satellite map.
+
+1. **Consent** (1 min): read the consent line below; a "yes" in WhatsApp counts as the record.
+2. **Owner uses the app** (10 min): tasks T1–T5 below on their own phone, thinking aloud. For T3, the worker does the bucket test at the farm and sends the seconds on WhatsApp, or the owner uses the default.
+3. **Worker reads the card** (5 min): the owner forwards the card; ask the worker the three Part D questions by voice note or call, in their language.
+4. **Two questions** (2 min): "Would you follow this for a week?" and "What would make you trust it more?"
+5. **Record**: screenshots of the result and card, the worker's replies, and one quote. Fill in the results table.
 
 ## Who we test with
 
