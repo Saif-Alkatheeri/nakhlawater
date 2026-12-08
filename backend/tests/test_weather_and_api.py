@@ -101,6 +101,26 @@ def test_analyze_rejects_bad_start_time():
     assert r.status_code == 422
 
 
+def test_zones_endpoint_returns_status(monkeypatch):
+    calls = {}
+
+    def fake(geometry, cache=None):
+        calls["farm"] = geometry
+        return {"status": "ok", "image": {"date": "2026-12-06"}, "cells": None}
+
+    monkeypatch.setattr(main.ndvi, "analyze_zones", fake)
+    client = TestClient(main.app)
+    r = client.post("/zones", json={"farm": SQUARE})
+    assert r.status_code == 200 and r.json()["status"] == "ok"
+    assert calls["farm"] == SQUARE
+
+
+def test_zones_refuses_huge_farm():
+    big = {"type": "Polygon", "coordinates": [[[53.0, 23.0], [53.5, 23.0], [53.5, 23.5], [53.0, 23.0]]]}
+    r = TestClient(main.app).post("/zones", json={"farm": big})
+    assert r.json()["status"] == "too_large"
+
+
 def test_analyze_rejects_bad_polygon():
     client = TestClient(main.app)
     r = client.post("/analyze", json={"farm": {"type": "Point"}, "palm_count": 10})

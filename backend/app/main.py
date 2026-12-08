@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import constants as C
+from . import ndvi
 from .geo import area_m2, centroid
 from .savings import BucketTest, CurrentRoutine, compare, current_use_l_per_palm_week, savings
 from .schedule import build_schedule
@@ -29,6 +30,8 @@ app.add_middleware(
 )
 
 _cache = WeatherCache()
+_zones_cache = WeatherCache(table="zones", ttl_s=24 * 3600)
+MAX_ZONES_AREA_M2 = 500 * 10_000  # 500 ha: keeps satellite reads small
 
 
 class BucketIn(BaseModel):
@@ -50,6 +53,24 @@ class AnalyzeRequest(BaseModel):
     ec_w: float | None = Field(None, ge=0, le=60, description="Irrigation water EC in dS/m")
     bucket: BucketIn | None = None
     routine: RoutineIn = RoutineIn()
+
+
+class ZonesRequest(BaseModel):
+    farm: dict = Field(..., description="GeoJSON Polygon geometry of the farm (lon/lat)")
+
+
+@app.post("/zones")
+def zones(req: ZonesRequest) -> dict:
+    """Sentinel-2 relative zones. Sync on purpose: FastAPI runs it in a worker thread,
+    so a slow satellite read never blocks /analyze."""
+    try:
+        area = area_m2(req.farm)
+        centroid(req.farm)
+    except (ValueError, TypeError, KeyError, IndexError) as e:
+        raise HTTPException(status_code=422, detail=f"Invalid farm polygon: {e}") from e
+    if area > MAX_ZONES_AREA_M2:
+        return {"status": "too_large", "source": ndvi.SOURCE}
+    return ndvi.analyze_zones(req.farm, cache=_zones_cache)
 
 
 @app.get("/health")

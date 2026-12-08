@@ -25,24 +25,31 @@ DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "cache.sqlite"
 
 
 class WeatherCache:
-    def __init__(self, path: Path | str = DEFAULT_DB):
+    """Tiny SQLite key -> JSON cache with a time-to-live. Also used for satellite results."""
+
+    def __init__(self, path: Path | str = DEFAULT_DB, table: str = "et0", ttl_s: int = CACHE_TTL_S):
+        if not table.isidentifier():
+            raise ValueError("bad table name")
         self.path = Path(path)
+        self.table = table
+        self.ttl_s = ttl_s
         if str(path) != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(str(path), check_same_thread=False)
         self._db.execute(
-            "CREATE TABLE IF NOT EXISTS et0 (key TEXT PRIMARY KEY, fetched REAL, payload TEXT)"
+            f"CREATE TABLE IF NOT EXISTS {table} (key TEXT PRIMARY KEY, fetched REAL, payload TEXT)"
         )
 
     def get(self, key: str) -> dict | None:
-        row = self._db.execute("SELECT fetched, payload FROM et0 WHERE key=?", (key,)).fetchone()
-        if row and time.time() - row[0] < CACHE_TTL_S:
+        row = self._db.execute(f"SELECT fetched, payload FROM {self.table} WHERE key=?", (key,)).fetchone()
+        if row and time.time() - row[0] < self.ttl_s:
             return json.loads(row[1])
         return None
 
     def put(self, key: str, payload: dict) -> None:
         self._db.execute(
-            "INSERT OR REPLACE INTO et0 VALUES (?, ?, ?)", (key, time.time(), json.dumps(payload))
+            f"INSERT OR REPLACE INTO {self.table} VALUES (?, ?, ?)",
+            (key, time.time(), json.dumps(payload)),
         )
         self._db.commit()
 

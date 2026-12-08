@@ -44,11 +44,19 @@ flowchart LR
 | 🗺️ **Draw your farm** | on satellite imagery, or tap *My location* when standing on the farm |
 | 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's exact location (Open-Meteo, no key) |
 | 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula |
+| 🛰️ **Satellite check** | a recent Sentinel-2 image flags farm zones that look weaker than the rest of the same farm, with image date and a one-month trend (relative only, never used for litres) |
 | 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
 | 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
 | 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
 | 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
 | 🌐 **Arabic interface** | full right-to-left Arabic interface for owners |
+
+<details open>
+<summary><b>Satellite check on a real Liwa farm (Sentinel-2, 6 Dec 2026)</b></summary>
+
+![Orange cells mark parts of the farm that look weaker than the rest; result panel shows image date, cloud cover and trend](docs/satellite.jpg)
+
+</details>
 
 <details>
 <summary><b>Desktop view</b></summary>
@@ -78,9 +86,10 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Safe-water model with leaching, live ET0, map | ✅ done |
 | Bucket test, savings, worker schedule card, WhatsApp share | ✅ done |
 | Phone-first interface, Arabic interface, 6-language worker card | ✅ done (translations awaiting [native-speaker review](docs/translations.md)) |
-| Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 in progress |
-| Sentinel-2 satellite view to flag weaker farm zones (relative only) | ⏳ next |
-| Public deployment and 2-minute demo video | ⏳ by 19 Dec |
+| Sentinel-2 satellite check: weaker zones, image date, trend (relative only) | ✅ done |
+| Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 12–13 Dec |
+| Public deployment ([render.yaml](render.yaml)) | 🔄 in progress |
+| 2-minute demo video | ⏳ by 19 Dec |
 | One-week trial on a real farm: before/after litres and pump hours | ⏳ |
 
 ## Run it locally
@@ -92,7 +101,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 33 tests
+python -m pytest                       # 47 tests
 python -m uvicorn app.main:app --port 8000
 ```
 
@@ -104,6 +113,7 @@ Open http://127.0.0.1:8000. The API serves the frontend too.
 |---|---|
 | `GET /health` | status |
 | `POST /analyze` | safe-water range, savings and schedule |
+| `POST /zones` | satellite check for a farm outline: `{"farm": <GeoJSON Polygon>}` |
 
 ```json
 {
@@ -126,8 +136,10 @@ backend/app/
   weather.py       Open-Meteo ET0, SQLite cache, climatology fallback
   savings.py       bucket test → flow, current use, savings
   schedule.py      litres → minutes per valve, worker schedule
+  ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     33 tests
+backend/tests/     47 tests (no network calls)
+render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
 docs/              method, field-testing protocol, translations
 ```

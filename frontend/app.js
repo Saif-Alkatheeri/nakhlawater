@@ -45,6 +45,7 @@ L.control.scale({ imperial: false, position: "topleft" }).addTo(map);
 
 // ---------- Farm drawing ----------
 const FARM_STYLE = { color: "#f2c14e", weight: 3, fillColor: "#f2c14e", fillOpacity: 0.15 };
+const zonesLayer = L.layerGroup().addTo(map);
 const farmLayer = L.layerGroup().addTo(map);
 let farmGeometry = null;
 let drawing = false;
@@ -109,6 +110,8 @@ function showFarm(geometry, fit = false) {
 $("drawBtn").addEventListener("click", () => {
   corners = [];
   farmGeometry = null;
+  zones = null;
+  zonesLayer.clearLayers();
   setDrawingUI(true);
   redrawSketch();
   updateAreaOut();
@@ -244,8 +247,10 @@ $("form").addEventListener("submit", async (ev) => {
   const btn = $("calcBtn");
   btn.disabled = true;
   btn.textContent = t("calculating");
+  // Free hosting sleeps when idle: explain a slow first request instead of looking broken.
+  const wakeTimer = setTimeout(() => { btn.textContent = t("waking"); }, 4000);
   try {
-    const res = await fetch(`${API_BASE}/analyze`, {
+    const res = await fetchWithRetry(`${API_BASE}/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -254,14 +259,107 @@ $("form").addEventListener("submit", async (ev) => {
     lastData = await res.json();
     renderResult(lastData);
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    loadZones(farmGeometry);
   } catch (err) {
     console.error(err);
     showError("err_server");
   } finally {
+    clearTimeout(wakeTimer);
     btn.disabled = false;
     btn.textContent = t("calc_btn");
   }
 });
+
+// Retry once on a network error or 502/503 (server still waking up).
+async function fetchWithRetry(url, opts, tries = 3) {
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(url, opts);
+      if ((res.status === 502 || res.status === 503) && i < tries - 1) throw new Error("waking");
+      return res;
+    } catch (e) {
+      if (i >= tries - 1) throw e;
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
+// ---------- Satellite zones (relative only) ----------
+let zones = null;        // last /zones response, or {status: "loading"}
+let zonesFor = null;     // farm geometry the zones belong to
+
+async function loadZones(geometry) {
+  const key = JSON.stringify(geometry);
+  if (zones && zonesFor === key && zones.status !== "unavailable") { renderSat(); drawZones(); return; }
+  zones = { status: "loading" };
+  zonesFor = key;
+  renderSat();
+  try {
+    const res = await fetchWithRetry(`${API_BASE}/zones`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ farm: geometry }),
+    });
+    if (zonesFor !== key) return; // farm was redrawn meanwhile
+    zones = res.ok ? await res.json() : { status: "unavailable" };
+  } catch {
+    if (zonesFor !== key) return;
+    zones = { status: "unavailable" };
+  }
+  drawZones();
+  renderSat();
+}
+
+const ZONE_STYLE = {
+  weaker: { color: "#e4572e", weight: 0, fillColor: "#e4572e", fillOpacity: 0.55 },
+  stronger: { color: "#3fa34d", weight: 0, fillColor: "#7bd389", fillOpacity: 0.35 },
+};
+
+function drawZones() {
+  zonesLayer.clearLayers();
+  if (!zones || zones.status !== "ok" || !zones.cells) return;
+  L.geoJSON(zones.cells, {
+    filter: (f) => f.properties.cls !== "typical",
+    style: (f) => ZONE_STYLE[f.properties.cls],
+    interactive: false,
+  }).addTo(zonesLayer);
+}
+
+function fmtDate(iso) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(`${LANG}-u-nu-latn`, { day: "numeric", month: "short", year: "numeric" });
+}
+
+function renderSat() {
+  const box = document.getElementById("satBox");
+  if (!box || !zones) return;
+  box.replaceChildren(el("h3", null, `🛰️ ${t("sat_title")}`));
+  const z = zones;
+  if (z.status === "loading") { box.append(el("p", "hint", t("sat_loading"))); return; }
+  if (z.image) {
+    box.append(el("p", "sat-img", t("sat_image", { date: fmtDate(z.image.date), cloud: Math.round(z.image.cloud_pct), age: z.image.age_days })));
+    if (z.image.freshness === "older") box.append(el("p", "warn", t("sat_older")));
+  }
+  if (z.status === "ok") {
+    const pct = z.area_pct ? z.area_pct.weaker : Math.round((100 * z.counts.weaker) / Math.max(1, z.counts.weaker + z.counts.typical + z.counts.stronger));
+    box.append(el("p", pct > 0 ? "sat-main weak" : "sat-main", pct > 0 ? t("sat_weaker_pct", { pct }) : t("sat_none_weaker")));
+    const lg = el("ul", "legend");
+    for (const k of ["weaker", "stronger"]) {
+      const li = el("li");
+      li.append(el("span", `dot z-${k}`), el("span", null, t(`sat_legend_${k}`)));
+      lg.append(li);
+    }
+    box.append(lg);
+    if (z.trend && z.trend.direction) {
+      box.append(el("p", "sub", t("sat_trend", { date: fmtDate(z.trend.previous_date), dir: t(`trend_${z.trend.direction}`) })));
+    }
+  } else if (z.status === "sparse") {
+    box.append(el("p", "sat-main", t("sat_sparse", { date: z.image ? fmtDate(z.image.date) : "" })));
+  } else {
+    const known = ["too_small", "too_large", "no_image", "unavailable"];
+    box.append(el("p", "sat-main", t(known.includes(z.status) ? `sat_${z.status}` : "sat_unavailable")));
+  }
+  box.append(el("p", "hint small", t("sat_relative")));
+}
 
 // ---------- Result ----------
 // Round to a step that matches the precision we can honestly claim.
@@ -319,6 +417,10 @@ function renderResult(data) {
 
   out.append(el("div", `alert ${r.salinity.level}`, t(r.salinity.key)));
 
+  const sat = el("section", "sat");
+  sat.id = "satBox";
+  out.append(sat);
+
   // Current vs safe + savings
   if (data.current) {
     const box = el("div", `now ${data.current.status}`);
@@ -374,6 +476,7 @@ function renderResult(data) {
   out.append(src);
 
   out.hidden = false;
+  renderSat();
 }
 
 // ---------- Worker schedule card ----------
@@ -470,3 +573,5 @@ function renderCard(data) {
 
 // ---------- Start ----------
 applyLang(restore());
+// Wake the (free, sleeping) server while the user is still drawing.
+fetch(`${API_BASE}/health`).catch(() => {});

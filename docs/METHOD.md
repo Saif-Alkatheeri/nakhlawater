@@ -106,9 +106,17 @@ If the farmer enters today's minutes per valve, NakhlaWater computes current lit
 
 Savings are reported as % water, m³ per week for the whole farm, and **pump hours per week**. Many owners don't pay for the groundwater itself, but they do pay for pump energy and maintenance.
 
-## 8. Satellite (planned, 15 Dec)
+## 8. Satellite check (relative only)
 
-Sentinel-2 NDVI will be used **only for relative comparison**, to flag zones of the farm that look weaker than the rest and to track the trend. It will not be used for absolute litres, because 10 m pixels mix palm canopy with sand. The image date will always be shown.
+Sentinel-2 L2A imagery (10 m, a new pass every ~5 days) is read from Microsoft Planetary Computer, which is free and needs no key. Only the farm's small window is downloaded.
+
+1. **Image choice:** the newest scene with < 20% cloud. Scenes up to 10 days old are labelled *recent*; 11–30 days old, *older*. If there is none within 30 days, there is no satellite view, and the water estimate uses weather only.
+2. **NDVI** = (NIR − Red) / (NIR + Red) from bands B08 and B04. The pixel values are corrected for the +1000 offset Sentinel-2 has added since processing baseline 04.00 (2022); without that correction NDVI is badly compressed. Cloud, cloud-shadow and no-data pixels are removed using the scene classification band (SCL).
+3. **Zones:** the farm is split into ~30 m cells (3 × 3 pixels), clipped to the outline. A cell counts as **weaker** only if it is both ≥ 0.05 NDVI and ≥ 15% below the **farm's own median**; **stronger** uses the same rule upwards. Small noise is never flagged.
+4. **Sparse farms:** if the farm median NDVI is below 0.12, no zones are drawn. The app says instead that little green canopy is visible: the farm may be young, sparse or not irrigated, or the outline may be wrong.
+5. **Trend:** the farm median is compared with a clear scene 25–45 days earlier. A change of ±0.03 counts as greener or less green.
+
+NDVI is **never converted into litres**: 10 m pixels mix palm canopy with sand. The satellite only tells the owner *where to look first* (drippers, hoses, soil), and always shows the image date.
 
 ## 9. Limitations
 
@@ -127,3 +135,4 @@ Sentinel-2 NDVI will be used **only for relative comparison**, to flag zones of 
 - ICBA sap-flow study, The National, 2022: https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms
 - IWMI, *Groundwater governance in Liwa oasis*, 2017: https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf
 - Open-Meteo, FAO-56 reference evapotranspiration: https://open-meteo.com/
+- Copernicus Sentinel-2 L2A, via Microsoft Planetary Computer: https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a

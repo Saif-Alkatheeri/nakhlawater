@@ -154,6 +154,16 @@ label > span { display: block; font-size: 0.82rem; color: var(--ink-2); margin-b
 .alert.high { background: #fbeae2; border-color: var(--high); }
 .alert.severe { background: #f7e1e1; border-color: var(--severe); }
 
+.intro { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: var(--palm-2); color: var(--palm-d); font-weight: 600; font-size: 0.92rem; line-height: 1.4; }
+.sat { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f3f6fa; }
+.sat h3 { margin: 0 0 6px; }
+.sat p { margin: 4px 0; }
+.sat-img { font-size: 0.85rem; color: var(--ink-2); }
+.sat-main { font-weight: 600; line-height: 1.4; }
+.sat-main.weak { color: #b5481d; }
+.dot.z-weaker { background: #e4572e; }
+.dot.z-stronger { background: #7bd389; }
+
 .now { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--sand); }
 .now h3 { margin: 0 0 4px; }
 .now p { margin: 2px 0; }
