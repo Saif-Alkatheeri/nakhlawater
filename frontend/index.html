@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NakhlaWater: safe irrigation for Liwa date palms</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <div id="map" aria-label="Farm map"></div>
+
+    <aside class="panel">
+      <header class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 30V14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-5-8-6-12-4 4 0 8 2 12 4zm0 0c3-5 8-6 12-4-4 0-8 2-12 4zm0 0c-1-5-4-9-9-10 3 2 6 6 9 10zm0 0c1-5 4-9 9-10-3 2-6 6-9 10z" fill="currentColor"/><path d="M8 27c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" stroke="#2b7bb9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <h1 data-i18n="app_name">NakhlaWater</h1>
+          <p class="tagline" data-i18n="tagline"></p>
+        </div>
+      </header>
+
+      <form id="form" novalidate>
+        <section class="step">
+          <h2><span class="num">1</span><span data-i18n="step1"></span></h2>
+          <p class="hint" data-i18n="step1_hint"></p>
+          <button type="button" id="drawBtn" class="btn secondary" data-i18n="draw_btn"></button>
+          <div id="drawTools" class="draw-tools" hidden>
+            <button type="button" id="finishBtn" class="btn primary small" data-i18n="finish_btn" disabled></button>
+            <button type="button" id="undoBtn" class="btn secondary small" data-i18n="undo_btn" disabled></button>
+          </div>
+          <p id="areaOut" class="out" hidden></p>
+        </section>
+
+        <section class="step">
+          <h2><span class="num">2</span><label for="palms" data-i18n="step2"></label></h2>
+          <input id="palms" type="number" min="1" max="100000" inputmode="numeric" data-i18n-ph="palms_ph" />
+        </section>
+
+        <section class="step">
+          <h2><span class="num">3</span><label for="ec" data-i18n="step3"></label></h2>
+          <p class="hint" data-i18n="step3_hint"></p>
+          <div class="ec-row">
+            <input id="ec" type="number" min="0" step="0.1" inputmode="decimal" data-i18n-ph="ec_ph" />
+            <select id="ecUnit" aria-label="Unit">
+              <option value="ds" data-i18n="unit_ds"></option>
+              <option value="ppm" data-i18n="unit_ppm"></option>
+            </select>
+          </div>
+        </section>
+
+        <p id="formError" class="error" role="alert" hidden></p>
+        <button type="submit" id="calcBtn" class="btn primary" data-i18n="calc_btn"></button>
+      </form>
+
+      <section id="result" class="result" hidden aria-live="polite"></section>
+
+      <footer class="foot" data-i18n="footer"></footer>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

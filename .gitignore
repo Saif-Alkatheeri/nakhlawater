@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local data / cache
+backend/data/
+*.sqlite
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private working notes (strategy, personal details): keep local
+CLAUDE.md
+
+# Secrets (never commit)
+.env
+.env.*
+.claude/settings.local.json

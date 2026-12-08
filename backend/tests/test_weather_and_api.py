@@ -1,0 +1,82 @@
+from datetime import date
+
+import httpx
+import pytest
+import respx
+from fastapi.testclient import TestClient
+
+from app import main
+from app.geo import area_m2, centroid
+from app.weather import OPEN_METEO_URL, WeatherCache, get_week_et0
+
+TODAY = date(2026, 12, 8)
+
+FAKE = {
+    "daily": {
+        "time": [f"2026-12-{d:02d}" for d in range(1, 15)],
+        # 7 past days at 2.0, 7 coming days at 3.0
+        "et0_fao_evapotranspiration": [2.0] * 7 + [3.0] * 7,
+    }
+}
+
+# ~100 m x 100 m square near Liwa (about 1 ha)
+SQUARE = {
+    "type": "Polygon",
+    "coordinates": [[
+        [53.770, 23.100], [53.77098, 23.100], [53.77098, 23.1009],
+        [53.770, 23.1009], [53.770, 23.100],
+    ]],
+}
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_parses_forecast_mean_and_caches():
+    route = respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=FAKE))
+    cache = WeatherCache(":memory:")
+    w = await get_week_et0(23.1, 53.77, cache=cache, today=TODAY)
+    assert w["et0_mm_day"] == 3.0
+    assert w["past_7_days_mm_day"] == 2.0
+    assert w["is_fallback"] is False
+    await get_week_et0(23.1, 53.77, cache=cache, today=TODAY)
+    assert route.call_count == 1  # second call served from cache
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_falls_back_to_climatology_when_api_down():
+    respx.get(OPEN_METEO_URL).mock(side_effect=httpx.ConnectError("offline"))
+    w = await get_week_et0(23.1, 53.77, today=TODAY)
+    assert w["is_fallback"] is True
+    assert w["et0_mm_day"] == 3.1  # December climatology
+
+
+def test_area_and_centroid():
+    assert area_m2(SQUARE) == pytest.approx(10_000, rel=0.02)
+    lat, lon = centroid(SQUARE)
+    assert lat == pytest.approx(23.10045) and lon == pytest.approx(53.77049)
+
+
+@respx.mock
+def test_analyze_endpoint(monkeypatch):
+    respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=FAKE))
+    monkeypatch.setattr(main, "_cache", WeatherCache(":memory:"))
+    client = TestClient(main.app)
+    assert client.get("/health").json()["status"] == "ok"
+    r = client.post("/analyze", json={"farm": SQUARE, "palm_count": 120, "ec_w": 4.0})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["farm"]["area_ha"] == pytest.approx(1.0, abs=0.05)
+    assert body["result"]["per_palm_l_week"]["low"] < body["result"]["per_palm_l_week"]["high"]
+    assert "ec_estimated" not in body["warnings"]
+
+
+def test_analyze_rejects_bad_polygon():
+    client = TestClient(main.app)
+    r = client.post("/analyze", json={"farm": {"type": "Point"}, "palm_count": 10})
+    assert r.status_code == 422
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
