@@ -1,86 +1,162 @@
-# NakhlaWater 🌴💧
+<div align="center">
+
+# 🌴 NakhlaWater
 
 **The least water that is still safe for your date palms.**
 
-NakhlaWater is a free irrigation advisor for date palm farms in Liwa oasis (Al Dhafra, Abu Dhabi). It needs no sensors or other hardware.
-Built for the Tatweer Hackathon Edition 2, Track 1: Environment ("Protecting Al Dhafra's water and nature").
+A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dhafra, Abu Dhabi.
 
-![First working result: a 20 ha Liwa palm farm drawn on satellite imagery, with this week's safe water range](docs/first-result.jpg)
+[![tests](https://github.com/Saif-Alkatheeri/nakhlawater/actions/workflows/tests.yml/badge.svg)](https://github.com/Saif-Alkatheeri/nakhlawater/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f6b3a.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-2b7bb9.svg)
+![Languages](https://img.shields.io/badge/worker%20card-EN%20·%20AR%20·%20UR%20·%20HI%20·%20ML%20·%20BN-d89b2b.svg)
+
+*Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"*
+
+</div>
+
+![NakhlaWater on a phone: draw the farm, get the safe water range and savings, send a schedule card to the worker in their language](docs/phone-flow.jpg)
 
 ## The problem
 
-UAE field studies found farms applying roughly 1.5–3× the palms' real water use. Date palm irrigation is about a third of Abu Dhabi's groundwater use, and Liwa's aquifer is falling and getting saltier.
+Liwa's aquifer holds most of Abu Dhabi's remaining fresh groundwater, and it is falling and getting saltier. UAE field studies found farms applying roughly **1.5–3× what date palms actually use**, and date palm irrigation accounts for about a third of the emirate's groundwater use.
 
-The obvious fix, "use less water", has a trap. **Liwa well water is saline.** If you give a palm only what it drinks, the salt in that water stays in the root zone and the soil gets saltier every week. Too much water wastes the aquifer; too little salts the soil.
+The obvious fix, "use less water", has a trap: **Liwa well water is saline.** If a farm gives its palms only what they drink, the salt in that water stays in the root zone and the soil gets saltier every week. Overwatering wastes the aquifer; cutting too far salts the soil.
 
 ## What NakhlaWater does
 
-It finds the **minimum safe water** for each farm:
+It finds the **minimum safe water** for each farm, then turns it into a schedule the worker can follow.
+
+```mermaid
+flowchart LR
+    A[Farm outline<br/>+ palm count] --> D
+    B[Live weather<br/>ET0, Open-Meteo] --> D
+    C[Water salinity<br/>EC test] --> D
+    D["Safe water =<br/>palm need + salt washing + safety margin"] --> E[Litres per palm<br/>per week, as a range]
+    F[1-minute<br/>bucket test] --> G
+    E --> G[Minutes per valve]
+    G --> H[Worker card<br/>6 languages · WhatsApp]
+    E --> I[Savings vs today<br/>water · m³ · pump hours]
+```
+
+| | |
+|---|---|
+| 🗺️ **Draw your farm** | on satellite imagery, or tap *My location* when standing on the farm |
+| 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's exact location (Open-Meteo, no key) |
+| 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula |
+| 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
+| 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
+| 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
+| 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
+| 🌐 **Arabic interface** | full right-to-left Arabic interface for owners |
+
+<details>
+<summary><b>Desktop view</b></summary>
+
+![Desktop view with farm outline on satellite imagery and the result panel](docs/desktop.jpg)
+
+</details>
+
+## The method in one line
 
 ```
-safe water = palm need  +  salt-washing (leaching) water  +  safety margin
+safe water / palm / day = (k × ET0) / (1 − LR) × (1 + safety)
 ```
 
-| Part | How it is calculated | Source |
+| Part | Value | Source |
 |---|---|---|
-| Palm need | UAE-measured palm water use (sap flow) scaled by this week's reference evapotranspiration (ET0). Calibrated so that winter and summer ET0 reproduce the measured ~60–80 L/palm/day (winter) and ~180 L/palm/day (summer). | ICBA sap flow (Al-Muaini et al. 2019); Open-Meteo FAO-56 ET0 |
-| Salt washing | Leaching requirement from the water's salinity (EC). Low end: FAO date palm table (7% at ECw 3.5 dS/m, 11% at 5.3, 21% at 10). High end: FAO-29 formula `LR = ECw / (5·ECe − ECw)` with the date palm no-yield-loss threshold ECe = 5.3 dS/m. | FAO Date Palm Cultivation, Table 39; FAO Irrigation & Drainage Paper 29 |
+| `k × ET0`: palm need | k = 17–24 L per mm ET0, calibrated to UAE sap-flow measurements (60–80 L/day winter, ~180 L/day summer) | ICBA; Al-Muaini et al. 2019 |
+| `LR`: salt washing | FAO date palm table (7% at ECw 3.5 dS/m) up to the FAO-29 formula with ECe = 5.3 dS/m | FAO Y4360E Table 39; FAO I&D Paper 29 |
 | Safety margin | 10–25% | ICBA date palm guideline |
 
-Results are always **ranges**, never single numbers, and every number shows its source and a **confidence level**.
-Total water lands close to the ~1.5× crop need recommended by EAD-funded research, which serves as a cross-check.
-All constants and their citations are in [`backend/app/constants.py`](backend/app/constants.py).
+Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.md)**
 
-## What works now (Check-in 2, 10 Dec 2026)
+## Status
 
-- Draw your farm on satellite imagery, enter the palm count and the well-water salinity (EC in dS/m, or TDS in ppm).
-- Live weekly ET0 for the farm's location from Open-Meteo, with a 6-hour cache. If the service is down, the app falls back to Liwa monthly climatology and says so.
-- Safe water per palm per day and per week, plus a whole-farm m³ figure, all as ranges.
-- A breakdown of palm need, salt washing and safety margin.
-- A salinity warning based on FAO yield-loss thresholds, and a plain-language "Why not less?" explanation.
-- If the salinity is unknown, a regional estimate is used, marked clearly, and confidence drops to "low".
-- 21 automated tests (water model, weather parsing, cache, fallback, API).
-
-## Roadmap
-
-| By | What |
+| Milestone | Status |
 |---|---|
-| 15 Dec | Sentinel-2 satellite view to flag weaker zones of the farm (relative comparison only, with image date) · 1-minute bucket test to measure current use → water and pump-cost savings · worker schedule card shareable on WhatsApp · **tested with real Liwa farmers and workers** |
-| 19 Dec | Arabic, English, Urdu, Hindi, Malayalam · public deployment · 2-minute demo video |
-| Field proof | Measured well-water EC on real farms · short trial: before/after liters and pump hours on one farm |
+| Safe-water model with leaching, live ET0, map | ✅ done |
+| Bucket test, savings, worker schedule card, WhatsApp share | ✅ done |
+| Phone-first interface, Arabic interface, 6-language worker card | ✅ done (translations awaiting [native-speaker review](docs/translations.md)) |
+| Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 in progress |
+| Sentinel-2 satellite view to flag weaker farm zones (relative only) | ⏳ next |
+| Public deployment and 2-minute demo video | ⏳ by 19 Dec |
+| One-week trial on a real farm: before/after litres and pump hours | ⏳ |
 
 ## Run it locally
 
 Requires Python 3.12.
 
-```powershell
+```bash
 cd backend
-py -3.12 -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m pytest          # run the tests
-.venv\Scripts\python -m uvicorn app.main:app --port 8000
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest                       # 33 tests
+python -m uvicorn app.main:app --port 8000
 ```
 
-Then open http://127.0.0.1:8000 for the map.
+Open http://127.0.0.1:8000. The API serves the frontend too.
 
-API: `GET /health` · `POST /analyze` with `{"farm": <GeoJSON Polygon>, "palm_count": 120, "ec_w": 4.0}`
+### API
 
-## Stack
+| Endpoint | |
+|---|---|
+| `GET /health` | status |
+| `POST /analyze` | safe-water range, savings and schedule |
 
-Python · FastAPI · httpx · SQLite cache · Leaflet · Esri World Imagery / OpenStreetMap · Open-Meteo. Everything is free, with no API keys.
+```json
+{
+  "farm": { "type": "Polygon", "coordinates": [[[53.77, 23.10], [53.771, 23.10], [53.771, 23.101], [53.77, 23.10]]] },
+  "palm_count": 120,
+  "ec_w": 4.0,
+  "bucket": { "bucket_l": 10, "seconds": 75, "outlets_per_palm": 2 },
+  "routine": { "minutes_per_session": 45, "sessions_per_week": 7, "valves": 4, "start": "06:00" }
+}
+```
+
+Interactive API docs are at http://127.0.0.1:8000/docs.
+
+## Project structure
+
+```
+backend/app/
+  constants.py     every calibration number, with its citation
+  water_model.py   palm need + leaching + safety → ranges
+  weather.py       Open-Meteo ET0, SQLite cache, climatology fallback
+  savings.py       bucket test → flow, current use, savings
+  schedule.py      litres → minutes per valve, worker schedule
+  main.py          FastAPI app
+backend/tests/     33 tests
+frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
+docs/              method, field-testing protocol, translations
+```
+
+## How NakhlaWater fits with existing tools
+
+| | Needs hardware | Liwa | Salinity / leaching | Worker languages |
+|---|---|---|---|---|
+| DoE / ADAFSA smart meters | yes | not yet | no | no |
+| EAD crop water calculator | no | generic, yearly | not farm-specific | no |
+| Commercial sensor / satellite apps (e.g. CropX, Farmonaut) | often | generic | no | no |
+| **NakhlaWater** | **no** | **yes** | **yes** | **yes** |
+
+NakhlaWater **complements** smart meters: meters measure what a farm *uses*, while NakhlaWater estimates what it *needs*.
+
+## Privacy
+
+There are no accounts and no tracking. Farm data stays on the user's phone except when it is sent to compute a result. See [SECURITY.md](SECURITY.md).
 
 ## Key sources
 
-- ICBA date palm guideline: https://iiqp.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf
-- FAO, Date Palm Cultivation, salt tolerance (Table 39): https://www.fao.org/3/Y4360E/y4360e0a.htm
-- Al-Muaini et al. 2019, water use on UAE farms: https://www.sciencedirect.com/science/article/abs/pii/S0378377419305438
-- ICBA sap-flow study (~3× overuse): https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms
-- IWMI, groundwater governance in Liwa oasis: https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf
-
-Research figures mostly come from 2016–2022 studies and vary between farms, which is why NakhlaWater shows ranges.
+- ICBA, *Date palm guideline*: [PDF](https://iiqp.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf)
+- FAO, *Date Palm Cultivation*, salt tolerance (Table 39): [link](https://www.fao.org/3/Y4360E/y4360e0a.htm)
+- Al-Muaini et al. 2019, water use on UAE farms: [link](https://www.sciencedirect.com/science/article/abs/pii/S0378377419305438)
+- ICBA sap-flow study (~3× overuse): [The National, 2022](https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms)
+- IWMI, *Groundwater governance in Liwa oasis*: [PDF](https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf)
 
 > Results are estimates. They do not replace advice from ADAFSA extension services or an agronomist.
 
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 Saif Alkatheeri

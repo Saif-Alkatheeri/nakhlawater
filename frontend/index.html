@@ -2,64 +2,120 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NakhlaWater: safe irrigation for Liwa date palms</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Free irrigation advisor for Liwa date palm farms: the least water that is still safe for salty soil." />
+  <meta name="theme-color" content="#2f6b3a" />
+  <title>NakhlaWater</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌴</text></svg>" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="layout">
-    <div id="map" aria-label="Farm map"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M16 30V14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-5-8-6-12-4 4 0 8 2 12 4zm0 0c3-5 8-6 12-4-4 0-8 2-12 4zm0 0c-1-5-4-9-9-10 3 2 6 6 9 10zm0 0c1-5 4-9 9-10-3 2-6 6-9 10z" fill="currentColor"/><path d="M8 27c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" stroke="#2b7bb9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h1 data-i18n="app_name">NakhlaWater</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+    </div>
+    <label class="lang">
+      <span class="sr-only" data-i18n="lang_label"></span>
+      <select id="langSel">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+    </label>
+  </header>
+
+  <main class="layout">
+    <div class="map-wrap">
+      <div id="map" aria-label="Farm map"></div>
+      <div class="map-bar" id="mapIdle">
+        <button type="button" id="locateBtn" class="mbtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg>
+          <span data-i18n="locate_btn"></span>
+        </button>
+        <button type="button" id="drawBtn" class="mbtn primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18 8 5l11 3-3 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="drawLabel" data-i18n="draw_btn"></span>
+        </button>
+      </div>
+      <div class="map-bar drawing-bar" id="mapDrawing" hidden>
+        <span class="draw-hint" data-i18n="draw_hint"></span>
+        <div class="bar-row">
+          <button type="button" id="undoBtn" class="mbtn" data-i18n="undo_btn" disabled></button>
+          <button type="button" id="finishBtn" class="mbtn primary" data-i18n="finish_btn" disabled></button>
+        </div>
+      </div>
+      <p id="mapMsg" class="map-msg" role="status" hidden></p>
+    </div>
 
     <aside class="panel">
-      <header class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 30V14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-5-8-6-12-4 4 0 8 2 12 4zm0 0c3-5 8-6 12-4-4 0-8 2-12 4zm0 0c-1-5-4-9-9-10 3 2 6 6 9 10zm0 0c1-5 4-9 9-10-3 2-6 6-9 10z" fill="currentColor"/><path d="M8 27c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" stroke="#2b7bb9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-        </div>
-        <div>
-          <h1 data-i18n="app_name">NakhlaWater</h1>
-          <p class="tagline" data-i18n="tagline"></p>
-        </div>
-      </header>
-
       <form id="form" novalidate>
         <section class="step">
           <h2><span class="num">1</span><span data-i18n="step1"></span></h2>
           <p class="hint" data-i18n="step1_hint"></p>
-          <button type="button" id="drawBtn" class="btn secondary" data-i18n="draw_btn"></button>
-          <div id="drawTools" class="draw-tools" hidden>
-            <button type="button" id="finishBtn" class="btn primary small" data-i18n="finish_btn" disabled></button>
-            <button type="button" id="undoBtn" class="btn secondary small" data-i18n="undo_btn" disabled></button>
-          </div>
-          <p id="areaOut" class="out" hidden></p>
+          <p id="areaOut" class="out muted" data-i18n="farm_none"></p>
         </section>
 
         <section class="step">
           <h2><span class="num">2</span><label for="palms" data-i18n="step2"></label></h2>
-          <input id="palms" type="number" min="1" max="100000" inputmode="numeric" data-i18n-ph="palms_ph" />
+          <input id="palms" name="palms" type="number" min="1" max="100000" inputmode="numeric" data-i18n-ph="palms_ph" />
         </section>
 
         <section class="step">
           <h2><span class="num">3</span><label for="ec" data-i18n="step3"></label></h2>
           <p class="hint" data-i18n="step3_hint"></p>
-          <div class="ec-row">
-            <input id="ec" type="number" min="0" step="0.1" inputmode="decimal" data-i18n-ph="ec_ph" />
-            <select id="ecUnit" aria-label="Unit">
+          <div class="row-2">
+            <input id="ec" name="ec" type="number" min="0" step="0.1" inputmode="decimal" data-i18n-ph="ec_ph" />
+            <select id="ecUnit" name="ecUnit" aria-label="Unit">
               <option value="ds" data-i18n="unit_ds"></option>
               <option value="ppm" data-i18n="unit_ppm"></option>
             </select>
           </div>
         </section>
 
+        <section class="step">
+          <h2><span class="num">4</span><span data-i18n="step4"></span> <span class="tag" data-i18n="optional"></span></h2>
+          <p class="hint" data-i18n="step4_hint"></p>
+          <div class="timer">
+            <output id="timerOut" class="timer-out">0.0 s</output>
+            <button type="button" id="timerBtn" class="btn secondary" data-i18n="timer_start"></button>
+            <button type="button" id="timerReset" class="btn ghost" data-i18n="timer_reset"></button>
+          </div>
+          <div class="grid-3">
+            <label><span data-i18n="bucket_l"></span><input id="bucketL" name="bucketL" type="number" min="1" step="0.5" value="10" inputmode="decimal" /></label>
+            <label><span data-i18n="seconds"></span><input id="seconds" name="seconds" type="number" min="1" step="0.1" inputmode="decimal" /></label>
+            <label><span data-i18n="outlets"></span><input id="outlets" name="outlets" type="number" min="1" max="50" value="1" inputmode="numeric" /></label>
+          </div>
+        </section>
+
+        <section class="step">
+          <h2><span class="num">5</span><span data-i18n="step5"></span> <span class="tag" data-i18n="optional"></span></h2>
+          <p class="hint" data-i18n="step5_hint"></p>
+          <div class="grid-2">
+            <label><span data-i18n="cur_minutes"></span><input id="curMin" name="curMin" type="number" min="1" inputmode="numeric" /></label>
+            <label><span data-i18n="sessions"></span><input id="sessions" name="sessions" type="number" min="1" max="14" value="7" inputmode="numeric" /></label>
+            <label><span data-i18n="valves"></span><input id="valves" name="valves" type="number" min="1" max="50" value="1" inputmode="numeric" /></label>
+            <label><span data-i18n="start_time"></span><input id="startTime" name="startTime" type="time" value="06:00" /></label>
+          </div>
+        </section>
+
         <p id="formError" class="error" role="alert" hidden></p>
-        <button type="submit" id="calcBtn" class="btn primary" data-i18n="calc_btn"></button>
+        <button type="submit" id="calcBtn" class="btn primary big-btn" data-i18n="calc_btn"></button>
       </form>
 
       <section id="result" class="result" hidden aria-live="polite"></section>
 
-      <footer class="foot" data-i18n="footer"></footer>
+      <footer class="foot">
+        <span data-i18n="footer"></span>
+        <a href="https://github.com/Saif-Alkatheeri/nakhlawater" target="_blank" rel="noopener">GitHub</a>
+      </footer>
     </aside>
-  </div>
+  </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="i18n.js"></script>

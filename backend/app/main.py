@@ -15,6 +15,8 @@ from pydantic import BaseModel, Field
 
 from . import constants as C
 from .geo import area_m2, centroid
+from .savings import BucketTest, CurrentRoutine, compare, current_use_l_per_palm_week, savings
+from .schedule import build_schedule
 from .water_model import recommend
 from .weather import WeatherCache, get_week_et0
 
@@ -29,10 +31,25 @@ app.add_middleware(
 _cache = WeatherCache()
 
 
+class BucketIn(BaseModel):
+    bucket_l: float = Field(..., gt=0, le=100)
+    seconds: float = Field(..., gt=0, le=3600)
+    outlets_per_palm: int = Field(1, ge=1, le=50)
+
+
+class RoutineIn(BaseModel):
+    minutes_per_session: float | None = Field(None, gt=0, le=600)
+    sessions_per_week: int = Field(7, ge=1, le=14)
+    valves: int = Field(1, ge=1, le=50)
+    start: str = Field("06:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
 class AnalyzeRequest(BaseModel):
     farm: dict = Field(..., description="GeoJSON Polygon geometry of the farm (lon/lat)")
     palm_count: int = Field(..., gt=0, le=100_000)
     ec_w: float | None = Field(None, ge=0, le=60, description="Irrigation water EC in dS/m")
+    bucket: BucketIn | None = None
+    routine: RoutineIn = RoutineIn()
 
 
 @app.get("/health")
@@ -66,7 +83,45 @@ async def analyze(req: AnalyzeRequest) -> dict:
     if weather["is_fallback"]:
         warnings.append("weather_fallback")
 
+    schedule = current = saved = None
+    if req.bucket:
+        bucket = BucketTest(req.bucket.bucket_l, req.bucket.seconds, req.bucket.outlets_per_palm)
+        rt = req.routine
+        wk = result["per_palm_l_week"]
+        schedule = build_schedule(
+            safe_low_l_week=wk["low"],
+            safe_high_l_week=wk["high"],
+            palm_lpm=bucket.palm_lpm,
+            sessions_per_week=rt.sessions_per_week,
+            valves=rt.valves,
+            start=rt.start,
+        )
+        schedule["palm_lpm"] = round(bucket.palm_lpm, 2)
+        schedule["outlet_lpm"] = round(bucket.outlet_lpm, 2)
+        if rt.minutes_per_session:
+            routine = CurrentRoutine(rt.minutes_per_session, rt.sessions_per_week)
+            cur_l = current_use_l_per_palm_week(bucket, routine)
+            current = {
+                "l_per_palm_week": round(cur_l, 1),
+                "status": compare(cur_l, wk["low"], wk["high"]),
+                "minutes_per_session": rt.minutes_per_session,
+            }
+            saved = savings(
+                current_l_week=cur_l,
+                target_l_week=schedule["actual_l_per_palm_week"],
+                palm_count=req.palm_count,
+                current_minutes=rt.minutes_per_session,
+                target_minutes=schedule["minutes_per_valve"],
+                sessions_per_week=rt.sessions_per_week,
+                valves=rt.valves,
+            )
+            if current["status"] == "under":
+                warnings.append("under_leaching")
+
     return {
+        "schedule": schedule,
+        "current": current,
+        "savings": saved,
         "farm": {
             "area_ha": round(area_ha, 2),
             "centroid": {"lat": round(lat, 5), "lon": round(lon, 5)},

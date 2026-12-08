@@ -71,6 +71,36 @@ def test_analyze_endpoint(monkeypatch):
     assert "ec_estimated" not in body["warnings"]
 
 
+@respx.mock
+def test_analyze_with_bucket_test_gives_schedule_and_savings(monkeypatch):
+    respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=FAKE))
+    monkeypatch.setattr(main, "_cache", WeatherCache(":memory:"))
+    client = TestClient(main.app)
+    r = client.post("/analyze", json={
+        "farm": SQUARE, "palm_count": 120, "ec_w": 4.0,
+        "bucket": {"bucket_l": 10, "seconds": 60, "outlets_per_palm": 2},
+        "routine": {"minutes_per_session": 60, "sessions_per_week": 7, "valves": 3, "start": "05:30"},
+    })
+    assert r.status_code == 200
+    body = r.json()
+    sched = body["schedule"]
+    assert sched["palm_lpm"] == 20
+    assert len(sched["slots"]) == 3 and sched["slots"][0]["start"] == "05:30"
+    assert body["current"]["status"] == "over"  # 60 min x 20 L/min x 7 = 8,400 L/week
+    assert body["savings"]["percent"] > 50
+    assert body["savings"]["pump_hours_week_saved"] > 0
+
+
+def test_analyze_rejects_bad_start_time():
+    client = TestClient(main.app)
+    r = client.post("/analyze", json={
+        "farm": SQUARE, "palm_count": 10,
+        "bucket": {"bucket_l": 10, "seconds": 60},
+        "routine": {"start": "25:00"},
+    })
+    assert r.status_code == 422
+
+
 def test_analyze_rejects_bad_polygon():
     client = TestClient(main.app)
     r = client.post("/analyze", json={"farm": {"type": "Point"}, "palm_count": 10})
