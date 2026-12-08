@@ -156,14 +156,11 @@ async function loadWeekScene() {
     weekScene = j;
     const wasOn = weekLayer && map.hasLayer(weekLayer);
     if (weekLayer) { map.removeLayer(weekLayer); layersCtl.removeLayer(weekLayer); }
-    // Red/green/blue bands stretched for bright desert. The ready-made
-    // "visual" image saturates on Liwa sand and looks almost white.
-    // 1000 = Sentinel-2 offset since 2022; 5500 keeps the brightest dunes.
+    // Tiles come through our own server (see /week-tile in main.py): some
+    // browsers and networks block planetarycomputer.microsoft.com directly.
     weekLayer = L.tileLayer(
-      "https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x" +
-        `?collection=${j.collection}&item=${encodeURIComponent(j.id)}` +
-        "&assets=B04&assets=B03&assets=B02&rescale=1000,5500&color_formula=Saturation%201.2&nodata=0&format=png",
-      { maxZoom: 20, maxNativeZoom: 16, zIndex: 1, attribution: "Copernicus Sentinel-2 (ESA), Microsoft Planetary Computer" }
+      `${API_BASE}/week-tile/{z}/{x}/{y}.png?item=${encodeURIComponent(j.id)}`,
+      { minZoom: 8, maxZoom: 20, minNativeZoom: 8, maxNativeZoom: 16, zIndex: 1, attribution: "Copernicus Sentinel-2 (ESA), Microsoft Planetary Computer" }
     );
     weekLayer.on("tileload", () => { weekLoaded = true; });
     layersCtl.addBaseLayer(weekLayer, "This week (10 m)");
@@ -172,7 +169,8 @@ async function loadWeekScene() {
   renderBgSwitch();
 }
 // The satellite tiles are rendered on demand by a free public service. If
-// none arrive within 10 s, go back to the photo instead of leaving a grey map.
+// all fail, or none arrive within 20 s, go back to the photo instead of
+// leaving a grey map.
 let weekLoaded = false, weekTimer = null;
 function setBackground(week) {
   if (week && !weekLayer) return;
@@ -185,14 +183,14 @@ function setBackground(week) {
     target.addTo(map);
   }
   if (week && !weekLoaded) {
-    mapMsg("bg_week_wait", 10000, "info");
+    mapMsg("bg_week_wait", 20000, "info");
     const giveUp = () => {
       clearTimeout(weekTimer);
       if (weekLoaded || !map.hasLayer(weekLayer)) return;
       setBackground(false);
       mapMsg("bg_week_failed", 7000);
     };
-    weekTimer = setTimeout(giveUp, 10000);
+    weekTimer = setTimeout(giveUp, 20000);
     // Leaflet fires "load" when every tile has finished, failed ones included.
     weekLayer.once("load", () => {
       if (weekLoaded) { clearTimeout(weekTimer); $("mapMsg").hidden = true; } else giveUp();

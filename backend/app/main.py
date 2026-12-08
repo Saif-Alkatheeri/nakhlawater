@@ -6,9 +6,12 @@ Then open http://127.0.0.1:8000/ for the map.
 
 from __future__ import annotations
 
+import re
+from collections import OrderedDict
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+import httpx
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -93,6 +96,69 @@ def latest_image(lat: float, lon: float) -> dict:
     if out.get("status") == "ok":
         _latest_cache[key] = (time.time(), out)
     return out
+
+
+PC_TILE_URL = (
+    "https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x"
+)
+# Red/green/blue bands stretched for bright desert. The ready-made "visual"
+# image saturates on Liwa sand and looks almost white. 1000 = the Sentinel-2
+# offset since 2022; 5500 keeps the brightest dunes.
+PC_TILE_PARAMS = [
+    ("collection", "sentinel-2-l2a"),
+    ("assets", "B04"),
+    ("assets", "B03"),
+    ("assets", "B02"),
+    ("rescale", "1000,5500"),
+    ("color_formula", "Saturation 1.2"),
+    ("nodata", "0"),
+    ("format", "png"),
+]
+S2_ITEM_RE = re.compile(r"^S2[ABCD]_MSIL2A_\d{8}T\d{6}_R\d{3}_T\d{2}[A-Z]{3}_\d{8}T\d{6}$")
+_tile_cache: OrderedDict[str, bytes] = OrderedDict()
+TILE_CACHE_MAX = 400  # ~100 KB each, ~40 MB at most
+_tile_client: httpx.AsyncClient | None = None
+
+
+@app.get("/week-tile/{z}/{x}/{y}.png")
+async def week_tile(z: int, x: int, y: int, item: str) -> Response:
+    """'This week' background tiles, passed through from Planetary Computer.
+
+    Going through our own server means the map still works in browsers or
+    networks that block planetarycomputer.microsoft.com (ad and tracker
+    blockers, some managed networks). A scene never changes, so tiles are
+    cached here and in the browser."""
+    if not S2_ITEM_RE.match(item) or not (8 <= z <= 16) or not (0 <= x < 2**z and 0 <= y < 2**z):
+        raise HTTPException(status_code=422, detail="bad tile request")
+    key = f"{item}/{z}/{x}/{y}"
+    data = _tile_cache.get(key)
+    if data is None:
+        global _tile_client
+        if _tile_client is None or _tile_client.is_closed:
+            # One shared client keeps the connection open: no new TLS
+            # handshake for each of the ~20 tiles a screen needs.
+            _tile_client = httpx.AsyncClient(
+                timeout=25, limits=httpx.Limits(max_connections=12, max_keepalive_connections=12)
+            )
+        try:
+            r = await _tile_client.get(
+                PC_TILE_URL.format(z=z, x=x, y=y), params=[("item", item), *PC_TILE_PARAMS]
+            )
+        except httpx.HTTPError as e:
+            raise HTTPException(status_code=502, detail="satellite tile service unreachable") from e
+        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+            raise HTTPException(status_code=502, detail=f"satellite tile service: {r.status_code}")
+        data = r.content
+        _tile_cache[key] = data
+        while len(_tile_cache) > TILE_CACHE_MAX:
+            _tile_cache.popitem(last=False)
+    else:
+        _tile_cache.move_to_end(key)
+    return Response(
+        content=data,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=604800, immutable"},
+    )
 
 
 @app.get("/health")

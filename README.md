@@ -109,7 +109,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 55 tests
+python -m pytest                       # 60 tests
 python -m uvicorn app.main:app --port 8000
 ```
 
@@ -123,6 +123,7 @@ Open http://127.0.0.1:8000. The API serves the frontend too.
 | `POST /analyze` | safe-water range, savings and schedule |
 | `POST /zones` | satellite check for a farm outline: `{"farm": <GeoJSON Polygon>}` |
 | `GET /latest-image?lat=&lon=` | newest clear Sentinel-2 scene near a point (for the "This week" background) |
+| `GET /week-tile/{z}/{x}/{y}.png?item=` | that scene as map tiles, colour-stretched for bright sand and passed through our server (works where tracker blockers stop the satellite service), cached |
 
 ```json
 {
@@ -147,7 +148,7 @@ backend/app/
   schedule.py      litres → minutes per valve, worker schedule
   ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     55 tests (no network calls)
+backend/tests/     60 tests (no network calls)
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
 docs/              method, field-testing protocol, translations

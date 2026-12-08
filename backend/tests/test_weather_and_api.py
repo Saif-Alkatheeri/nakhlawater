@@ -162,3 +162,47 @@ def test_crossed_outline_is_rejected():
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
+
+
+ITEM = "S2C_MSIL2A_20261206T070251_R063_T39QYF_20261206T102401"
+
+
+@respx.mock
+def test_week_tile_proxy_caches(monkeypatch):
+    monkeypatch.setattr(main, "_tile_cache", main.OrderedDict())
+    monkeypatch.setattr(main, "_tile_client", None)
+    route = respx.get(url__startswith=main.PC_TILE_URL.split("{")[0]).mock(
+        return_value=httpx.Response(200, content=b"\x89PNG fake", headers={"content-type": "image/png"})
+    )
+    client = TestClient(main.app)
+    for _ in range(2):
+        r = client.get(f"/week-tile/14/10638/7110.png?item={ITEM}")
+        assert r.status_code == 200
+        assert r.content == b"\x89PNG fake"
+        assert "immutable" in r.headers["cache-control"]
+    assert route.call_count == 1  # second request served from cache
+    sent = route.calls[0].request.url
+    assert sent.params["item"] == ITEM and sent.params.get_list("assets") == ["B04", "B03", "B02"]
+
+
+@respx.mock
+def test_week_tile_upstream_error_is_502(monkeypatch):
+    monkeypatch.setattr(main, "_tile_cache", main.OrderedDict())
+    monkeypatch.setattr(main, "_tile_client", None)
+    respx.get(url__startswith=main.PC_TILE_URL.split("{")[0]).mock(
+        return_value=httpx.Response(500, json={"detail": "boom"})
+    )
+    r = TestClient(main.app).get(f"/week-tile/14/10638/7110.png?item={ITEM}")
+    assert r.status_code == 502
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/week-tile/14/10638/7110.png?item=../../etc/passwd",
+        f"/week-tile/20/1/1.png?item={ITEM}",
+        f"/week-tile/14/99999/7110.png?item={ITEM}",
+    ],
+)
+def test_week_tile_rejects_bad_requests(path):
+    assert TestClient(main.app).get(path).status_code == 422
