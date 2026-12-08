@@ -20,7 +20,8 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 </div>
 
-![NakhlaWater on a phone: draw the farm, get the safe water range and savings, send a schedule card to the worker in their language](docs/phone-flow.jpg)
+![NakhlaWater on a phone: farm with satellite zones, the "What to do this week" list, and the worker card in Urdu](docs/phone-flow.jpg)
+<sub>Example inputs: 900 palms, well water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
 
 ## The problem
 
@@ -46,20 +47,21 @@ flowchart LR
 
 | | |
 |---|---|
-| 🗺️ **Draw your farm** | on satellite imagery, or tap *My location* when standing on the farm |
+| ✅ **What to do this week** | plain steps at the top: "Set each valve to 8 min instead of 20 min", what that saves, a one-valve trial with a soil check before big cuts, which zones to inspect |
+| 🗺️ **Draw your farm** | tap the corners on the map, or **walk the farm and tap 📍 at each corner** (GPS, best of several fixes); works for farms planted after the newest photo |
+| 🖼️ **Honest map photos** | the detailed photo shows its date, and a **"This week"** switch shows the newest Sentinel-2 image; the app never zooms into an older photo just because it is sharper |
 | 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's exact location (Open-Meteo, no key) |
-| 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula |
-| 🛰️ **Satellite check** | the last 3 clear Sentinel-2 passes, combined so one dusty day can't fake a problem, flag zones that look weaker than the rest of the same farm, with dates and a one-month trend (relative only, never used for litres) |
+| 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula; catches a ppm reading typed in the dS/m box |
+| 🛰️ **Satellite check** | the last 3 clear Sentinel-2 passes are combined per pixel (one dusty day can't fake a weak zone), edge pixels mixed with sand are skipped, and zones are flagged only relative to the same farm; one-month trend on the same pixels; never used for litres |
 | 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
 | 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
 | 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
 | 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
 | 🌐 **Arabic interface** | full right-to-left Arabic interface, *ماي النخل*, in light Emirati wording that Liwa owners use day to day |
-
 <details open>
-<summary><b>Satellite check on a real Liwa farm (Sentinel-2, 6 Dec 2026)</b></summary>
+<summary><b>Satellite check on a real Liwa farm (Sentinel-2, 28 Nov – 6 Dec 2026, 3 passes combined)</b></summary>
 
-![Orange cells mark parts of the farm that look weaker than the rest; result panel shows image date, cloud cover and trend](docs/satellite.jpg)
+![Orange cells mark parts of the farm that look weaker than the rest; the panel shows the image dates, the honest caveats and the one-month trend](docs/satellite.jpg)
 
 </details>
 
@@ -91,7 +93,8 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Safe-water model with leaching, live ET0, map | ✅ done |
 | Bucket test, savings, worker schedule card, WhatsApp share | ✅ done |
 | Phone-first interface, Arabic interface, 6-language worker card | ✅ done (translations awaiting [native-speaker review](docs/translations.md)) |
-| Sentinel-2 satellite check: weaker zones, image date, trend (relative only) | ✅ done |
+| Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
+| "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
 | Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 12–13 Dec |
 | Public deployment: [nakhlawater.onrender.com](https://nakhlawater.onrender.com) | ✅ live |
 | 2-minute demo video | ⏳ by 19 Dec |
@@ -106,7 +109,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 54 tests
+python -m pytest                       # 55 tests
 python -m uvicorn app.main:app --port 8000
 ```
 
@@ -119,6 +122,7 @@ Open http://127.0.0.1:8000. The API serves the frontend too.
 | `GET /health` | status |
 | `POST /analyze` | safe-water range, savings and schedule |
 | `POST /zones` | satellite check for a farm outline: `{"farm": <GeoJSON Polygon>}` |
+| `GET /latest-image?lat=&lon=` | newest clear Sentinel-2 scene near a point (for the "This week" background) |
 
 ```json
 {
@@ -143,7 +147,7 @@ backend/app/
   schedule.py      litres → minutes per valve, worker schedule
   ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     54 tests (no network calls)
+backend/tests/     55 tests (no network calls)
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
 docs/              method, field-testing protocol, translations

@@ -120,6 +120,8 @@ Sentinel-2 L2A imagery (10 m, a new pass every ~5 days) is read from Microsoft P
 
 **Background map photo.** The detailed photo under the farm outline is Esri World Imagery (Maxar). Esri serves different photos at different zoom levels: in Liwa the zoom-17 photo is the newest (2024, WorldView-3, 31 cm), while zoom 18 is an older photo (2019–2023). The app therefore only zooms into a sharper photo if it is **at least as new**, and shows the photo's month and year on the map. The photo is only for drawing the outline; the green/orange zones always come from this week's Sentinel-2 images.
 
+**What a weaker zone can mean.** A 10 m pixel holds one or two palm crowns plus what is under them. Grass or fodder under the palms raises NDVI, and gaps or bare sand lower it. A "weaker" zone can therefore be weak palms, missing palms, or simply no ground cover, and the app says so: orange means *look here first*, never *these palms are sick*. The owner's walk-through is the ground truth, and our field tests record whether the orange zones match what the owner sees.
+
 NDVI is **never converted into litres**: 10 m pixels mix palm canopy with sand. The satellite only tells the owner *where to look first* (drippers, hoses, soil), and always shows the image date.
 
 ## 9. Limitations

@@ -599,6 +599,7 @@ function renderSat() {
       lg.append(li);
     }
     box.append(lg);
+    if (pct > 0) box.append(el("p", "hint small", t("sat_mixed")));
     if (z.trend && z.trend.direction) {
       box.append(el("p", "sub", t("sat_trend", { date: fmtDate(z.trend.previous_date), dir: t(`trend_${z.trend.direction}`) })));
     }
