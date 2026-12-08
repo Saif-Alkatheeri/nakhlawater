@@ -20,7 +20,7 @@ function applyLang(lang) {
   langSel.value = LANG;
   updateDrawLabel();
   updateAreaOut();
-  showPhotoDate();
+  renderBgSwitch();
   if (timerStart === null) {
     const secs = parseFloat($("seconds").value);
     $("timerOut").textContent = `${(secs > 0 ? secs : 0).toFixed(1)} ${t("unit_s")}`;
@@ -93,21 +93,13 @@ function photoAt(z, ll) {
   }
   return photoCache.get(key);
 }
-let photo = null;
-function showPhotoDate() {
-  const p = $("photoDate");
-  if (!p) return;
-  if (!photo || !map.hasLayer(imagery)) { p.hidden = true; return; }
-  const d = new Date(photo.date).toLocaleDateString(`${LANG}-u-nu-latn`, { month: "short", year: "numeric" });
-  p.textContent = t("map_photo", { date: d });
-  p.hidden = false;
-}
+let photo = null;   // {date, res} of the detailed photo in view
 let depthTimer = null;
 function checkImagery() {
   clearTimeout(depthTimer);
   depthTimer = setTimeout(async () => {
     const zoom = map.getZoom();
-    if (zoom < 14 || !map.hasLayer(imagery)) { photo = null; showPhotoDate(); return; }
+    if (zoom < 12) { photo = null; renderBgSwitch(); return; }
     const c = map.getCenter();
     let z = 17;
     if (zoom >= 16) {
@@ -128,11 +120,10 @@ function checkImagery() {
       if (map.hasLayer(imagery)) { map.removeLayer(imagery); map.addLayer(imagery); }
     }
     photo = await photoAt(Math.min(zoom + (RETINA ? 1 : 0), nativeZoom), c);
-    showPhotoDate();
+    renderBgSwitch();
   }, 300);
 }
 map.on("moveend baselayerchange", checkImagery);
-checkImagery();
 const labels = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 20, maxNativeZoom: 17, zIndex: 2, attribution: "Labels © Esri" }
@@ -141,7 +132,66 @@ const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: "© OpenStreetMap contributors",
 });
-L.control.layers({ Satellite: imagery, Map: osm }, { Labels: labels }, { position: "topright" }).addTo(map);
+const layersCtl = L.control.layers({ Satellite: imagery, Map: osm }, { Labels: labels }, { position: "topright" }).addTo(map);
+
+// ---------- "This week" background ----------
+// The detailed photo can be years old, so a farm planted since then is just
+// sand on it. This background is the newest clear Sentinel-2 image (10 m,
+// blurry but current), the same satellite the green/orange check uses.
+let weekScene = null, weekLayer = null, weekFor = null, weekOn = false;
+async function loadWeekScene() {
+  const c = map.getCenter();
+  // One lookup per ~5 km: a scene covers about 100 km.
+  if (weekFor && map.distance(weekFor, c) < 5000) return;
+  weekFor = c;
+  try {
+    const r = await fetch(`${API_BASE}/latest-image?lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}`);
+    const j = await r.json();
+    if (j.status !== "ok") return;
+    if (weekScene && weekScene.id === j.id) return;
+    weekScene = j;
+    const wasOn = weekLayer && map.hasLayer(weekLayer);
+    if (weekLayer) { map.removeLayer(weekLayer); layersCtl.removeLayer(weekLayer); }
+    weekLayer = L.tileLayer(
+      "https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x" +
+        `?collection=${j.collection}&item=${encodeURIComponent(j.id)}&assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0&format=png`,
+      { maxZoom: 20, maxNativeZoom: 16, zIndex: 1, attribution: "Copernicus Sentinel-2 (ESA), Microsoft Planetary Computer" }
+    );
+    layersCtl.addBaseLayer(weekLayer, "This week (10 m)");
+    if (wasOn) weekLayer.addTo(map);
+  } catch { weekFor = null; }
+  renderBgSwitch();
+}
+function setBackground(week) {
+  if (week && !weekLayer) return;
+  setTimeout(renderBgSwitch);
+  const target = week ? weekLayer : imagery;
+  for (const l of [imagery, osm, weekLayer]) if (l && l !== target && map.hasLayer(l)) map.removeLayer(l);
+  if (!map.hasLayer(target)) target.addTo(map);
+}
+function renderBgSwitch() {
+  const box = $("bgSwitch");
+  if (!box) return;
+  weekOn = !!(weekLayer && map.hasLayer(weekLayer));
+  const photoOn = map.hasLayer(imagery);
+  const fmtMonth = (ms) => new Date(ms).toLocaleDateString(`${LANG}-u-nu-latn`, { month: "short", year: "numeric" });
+  const b1 = $("bgPhoto"), b2 = $("bgWeek");
+  b1.textContent = photo ? t("bg_photo", { date: fmtMonth(photo.date) }) : t("bg_photo_nodate");
+  const fmtDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(`${LANG}-u-nu-latn`, { day: "numeric", month: "short" });
+  b2.textContent = weekScene ? t("bg_week", { date: fmtDay(weekScene.date) }) : t("bg_week_loading");
+  b2.disabled = !weekLayer;
+  b1.classList.toggle("on", photoOn);
+  b2.classList.toggle("on", weekOn);
+  b1.setAttribute("aria-pressed", photoOn);
+  b2.setAttribute("aria-pressed", weekOn);
+  box.hidden = map.getZoom() < 12;
+}
+$("bgPhoto").addEventListener("click", () => setBackground(false));
+$("bgWeek").addEventListener("click", () => setBackground(true));
+map.on("baselayerchange moveend zoomend", renderBgSwitch);
+map.on("moveend", () => { if (map.getZoom() >= 12) loadWeekScene(); });
+checkImagery();
+if (map.getZoom() >= 12) loadWeekScene();
 L.control.scale({ imperial: false, position: "topleft" }).addTo(map);
 
 // ---------- Farm drawing ----------
@@ -265,12 +315,51 @@ map.on("click", (e) => {
   redrawSketch();
 });
 
+// Walk the farm: stand at a corner and tap. Works for farms newer than any
+// photo. Listens for a few seconds and keeps the most accurate fix.
+const GPS_GOOD_M = 8, GPS_MAX_M = 25, GPS_LISTEN_MS = 8000;
+$("gpsCornerBtn").addEventListener("click", () => {
+  if (!navigator.geolocation) return mapMsg("locate_unsupported");
+  const btn = $("gpsCornerBtn");
+  btn.disabled = true;
+  mapMsg("gps_waiting", GPS_LISTEN_MS + 2000, "info");
+  let best = null, done = false;
+  const finish = (err) => {
+    if (done) return;
+    done = true;
+    navigator.geolocation.clearWatch(watch);
+    clearTimeout(timer);
+    btn.disabled = false;
+    if (!best) {
+      const code = err && err.code;
+      return mapMsg(code === 1 ? "locate_denied" : code === 3 ? "locate_timeout" : "locate_unavailable", 12000);
+    }
+    const acc = Math.round(best.coords.accuracy);
+    if (acc > GPS_MAX_M) return mapMsg("gps_weak", 9000, "error", { acc });
+    const ll = L.latLng(best.coords.latitude, best.coords.longitude);
+    corners.push(ll);
+    const fixed = untangle();
+    redrawSketch();
+    map.setView(ll, Math.max(map.getZoom(), 17));
+    mapMsg(fixed ? "draw_fixed" : "gps_added", 5000, "info", { n: corners.length, acc });
+  };
+  const watch = navigator.geolocation.watchPosition(
+    (pos) => {
+      if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
+      if (best.coords.accuracy <= GPS_GOOD_M) finish();
+    },
+    (err) => { if (err.code === 1) finish(err); },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: GPS_LISTEN_MS }
+  );
+  const timer = setTimeout(() => finish({ code: 3 }), GPS_LISTEN_MS);
+});
+
 // ---------- My location ----------
 let youMarker = null;
 let msgTimer = null;
-function mapMsg(key, ms = 6000, kind = "error") {
+function mapMsg(key, ms = 6000, kind = "error", vars = {}) {
   const m = $("mapMsg");
-  m.textContent = t(key);
+  m.textContent = t(key, vars);
   m.className = `map-msg ${kind}`;
   m.hidden = false;
   clearTimeout(msgTimer);
@@ -362,9 +451,10 @@ document.getElementById("form").addEventListener("change", save);
 // ---------- Submit ----------
 const num = (id) => parseFloat($(id).value);
 
-function showError(key) {
-  $("formError").textContent = t(key);
+function showError(key, vars = {}) {
+  $("formError").textContent = t(key, vars);
   $("formError").hidden = false;
+  $("formError").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 $("form").addEventListener("submit", async (ev) => {
@@ -374,16 +464,21 @@ $("form").addEventListener("submit", async (ev) => {
   const palms = parseInt($("palms").value, 10);
   if (!farmGeometry) return showError("err_no_farm");
   if (!(palms > 0)) return showError("err_no_palms");
+  if (palms > 100000) return showError("err_palms_max");
 
   const ecRaw = num("ec");
   let ec_w = null;
   if (Number.isFinite(ecRaw) && ecRaw >= 0) {
     ec_w = $("ecUnit").value === "ppm" ? ecRaw / PPM_PER_DS_M : ecRaw;
+    // Seawater is ~55 dS/m; Liwa wells are far below. A big number in the dS/m
+    // box is almost always a ppm reading typed in the wrong unit.
+    if (ec_w > 30) return showError($("ecUnit").value === "ds" && ecRaw >= 100 ? "err_ec_unit" : "err_ec_high");
   }
 
   const body = { farm: farmGeometry, palm_count: palms, ec_w };
   const secs = num("seconds"), bucketL = num("bucketL");
   if (secs > 0 && bucketL > 0) {
+    if (bucketL > 100 || secs > 3600) return showError("err_bucket");
     body.bucket = { bucket_l: bucketL, seconds: secs, outlets_per_palm: parseInt($("outlets").value, 10) || 1 };
     const curMin = num("curMin");
     body.routine = {
@@ -405,6 +500,7 @@ $("form").addEventListener("submit", async (ev) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (res.status === 422) { showError("err_invalid"); return; }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     lastData = await res.json();
     renderResult(lastData);
@@ -480,6 +576,7 @@ function fmtDate(iso) {
 }
 
 function renderSat() {
+  renderActions();   // the action list depends on the satellite result too
   const box = document.getElementById("satBox");
   if (!box || !zones) return;
   box.replaceChildren(el("h3", null, `🛰️ ${t("sat_title")}`));
@@ -536,10 +633,16 @@ function renderResult(data) {
   const out = $("result");
   out.replaceChildren();
 
+  // Plain instructions first: what the owner should actually do.
+  const act = el("section", "actions-box");
+  act.id = "actBox";
+  out.append(act);
+
   out.append(el("h2", "res-title", t("res_title")));
   const big = el("div", "big");
   big.append(
-    el("span", "big-num", `${fmt(r.per_palm_l_week.low)}–${fmt(r.per_palm_l_week.high)}`),
+    // "600–1,100" in English, "600 إلى 1,100" in Arabic: a bare dash range is ambiguous right-to-left.
+    el("span", "big-num", t("range", { lo: fmt(r.per_palm_l_week.low), hi: fmt(r.per_palm_l_week.high) })),
     el("span", "big-unit", t("per_palm_week"))
   );
   out.append(
@@ -640,6 +743,47 @@ function renderResult(data) {
 
   out.hidden = false;
   renderSat();
+}
+
+// "What to do this week": 2-5 concrete steps built from the result.
+function renderActions() {
+  const box = $("actBox");
+  if (!box || !lastData) return;
+  const d = lastData, sch = d.schedule, cur = d.current;
+  const items = [];   // [text, isWarning]
+  if (sch) {
+    const days = sch.sessions_per_week === 7 ? t("days_every") : t("days_n", { n: sch.sessions_per_week });
+    const target = sch.minutes_per_valve;
+    if (cur) {
+      const now = Math.round(cur.minutes_per_session);
+      if (cur.status === "over") {
+        items.push([t("act_change", { new: target, cur: now, days }), false]);
+        const s = d.savings;
+        if (s && s.percent > 0) {
+          items.push([t("act_save", { pct: Math.round(s.percent), m3: fmt(s.farm_m3_week), pump: s.pump_hours_week_saved.toFixed(1) }), false]);
+        }
+        // Big cuts: build trust with a one-valve trial and a simple soil check first.
+        if (s && s.percent >= 40) items.push([t("act_trial"), false]);
+      } else if (cur.status === "under") {
+        items.push([t("act_increase", { new: target, cur: now, days }), true]);
+      } else {
+        items.push([t("act_keep", { cur: now, min: sch.min_safe_minutes }), false]);
+      }
+    } else {
+      items.push([t("act_run", { new: target, days, start: sch.slots[0].start }), false]);
+    }
+    items.push([t("act_send"), false]);
+  } else {
+    items.push([t("act_bucket"), false]);
+  }
+  if (zones && zones.status === "ok" && zones.area_pct && zones.area_pct.weaker > 0) items.push([t("act_zones"), false]);
+  if (!d.result.ecw.measured) items.push([t("act_ec"), false]);
+  items.push([t("act_weekly"), false]);
+
+  box.replaceChildren(el("h2", null, t("act_title")));
+  const ol = el("ol");
+  for (const [text, warn] of items) ol.append(el("li", warn ? "warn-item" : null, text));
+  box.append(ol);
 }
 
 // ---------- Worker schedule card ----------

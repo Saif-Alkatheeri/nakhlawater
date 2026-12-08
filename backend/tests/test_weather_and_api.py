@@ -127,6 +127,23 @@ def test_analyze_rejects_bad_polygon():
     assert r.status_code == 422
 
 
+def test_latest_image_endpoint(monkeypatch):
+    calls = []
+
+    def fake(lat, lon):
+        calls.append((lat, lon))
+        return {"status": "ok", "id": "S2X", "collection": "sentinel-2-l2a", "date": "2026-12-06"}
+
+    monkeypatch.setattr(main.ndvi, "latest_scene", fake)
+    main._latest_cache.clear()
+    client = TestClient(main.app)
+    r = client.get("/latest-image", params={"lat": 23.14, "lon": 53.77})
+    assert r.status_code == 200 and r.json()["id"] == "S2X"
+    client.get("/latest-image", params={"lat": 23.141, "lon": 53.771})   # same ~5 km area
+    assert len(calls) == 1                                                 # served from cache
+    assert client.get("/latest-image", params={"lat": 123, "lon": 53}).status_code == 422
+
+
 # Same four corners as a square, tapped in the wrong order: an hourglass.
 BOW_TIE = {"type": "Polygon", "coordinates": [[
     [53.770, 23.100], [53.771, 23.101], [53.771, 23.100], [53.770, 23.101], [53.770, 23.100]]]}

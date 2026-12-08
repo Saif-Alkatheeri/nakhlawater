@@ -74,6 +74,27 @@ def zones(req: ZonesRequest) -> dict:
     return ndvi.analyze_zones(req.farm, cache=_zones_cache)
 
 
+_latest_cache: dict[str, tuple[float, dict]] = {}
+
+
+@app.get("/latest-image")
+def latest_image(lat: float, lon: float) -> dict:
+    """Newest clear Sentinel-2 scene near a point, for the 'This week' map
+    background (farms newer than the detailed photo). Cached ~6 h per ~5 km."""
+    import time
+
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(status_code=422, detail="lat/lon out of range")
+    key = f"{round(lat * 20) / 20}:{round(lon * 20) / 20}"
+    hit = _latest_cache.get(key)
+    if hit and time.time() - hit[0] < 6 * 3600:
+        return hit[1]
+    out = ndvi.latest_scene(lat, lon)
+    if out.get("status") == "ok":
+        _latest_cache[key] = (time.time(), out)
+    return out
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": app.version}

@@ -46,12 +46,16 @@
       <div class="map-bar drawing-bar" id="mapDrawing" hidden>
         <span class="draw-hint" data-i18n="draw_hint"></span>
         <div class="bar-row">
+          <button type="button" id="gpsCornerBtn" class="mbtn" data-i18n="gps_corner_btn"></button>
           <button type="button" id="undoBtn" class="mbtn" data-i18n="undo_btn" disabled></button>
           <button type="button" id="finishBtn" class="mbtn primary" data-i18n="finish_btn" disabled></button>
         </div>
       </div>
       <p id="mapMsg" class="map-msg" role="status" hidden></p>
-      <p id="photoDate" class="photo-date" hidden></p>
+      <div id="bgSwitch" class="bg-switch" role="group" hidden>
+        <button type="button" id="bgPhoto" class="on" aria-pressed="true"></button>
+        <button type="button" id="bgWeek" aria-pressed="false" disabled></button>
+      </div>
     </div>
 
     <aside class="panel">

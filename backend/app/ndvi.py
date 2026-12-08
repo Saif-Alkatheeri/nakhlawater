@@ -211,6 +211,26 @@ def search_scenes(geometry: dict, today: date, days_back: int = MAX_AGE_DAYS + T
     return items, metas
 
 
+def latest_scene(lat: float, lon: float, today: date | None = None) -> dict:
+    """Newest clear scene over a point, for the 'this week' map background.
+    Uses the same coarse ~1 km box as the zone search (privacy)."""
+    from datetime import timezone
+
+    today = today or datetime.now(timezone(timedelta(hours=4))).date()
+    d = 0.001
+    g = {"type": "Polygon", "coordinates": [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d],
+                                             [lon - d, lat + d], [lon - d, lat - d]]]}
+    try:
+        _, metas = search_scenes(g, today, days_back=MAX_AGE_DAYS)
+    except Exception as e:
+        return {"status": "unavailable", "reason": type(e).__name__}
+    scene, freshness = select_scene(metas, today)
+    if scene is None:
+        return {"status": "no_image"}
+    return {"status": "ok", "id": scene.id, "collection": COLLECTION, "date": scene.day.isoformat(),
+            "age_days": (today - scene.day).days, "cloud_pct": round(scene.cloud, 1), "freshness": freshness}
+
+
 def read_farm(item, geometry: dict) -> tuple[np.ndarray, np.ndarray, dict]:
     """NDVI window around the farm, validity mask (inside polygon, not cloud) and its transform."""
     import rasterio
