@@ -46,13 +46,13 @@ Record the answer on the sheet. **No photo or quote without a yes.** Use first n
 1. How many palms? How old are they, roughly?
 2. Who decides when and how long to water? Who opens the valves?
 3. How long does each valve run now, and how many days a week? How many valves are there?
-4. Has the well water ever been tested? Is the result available?
+4. Has the irrigation water (in the tanks) ever been tested? Is the result available?
 5. What does pumping cost you (electricity or diesel, maintenance)?
 
 ### Part B: measurements (10 min)
 
 1. **Bucket test** at 3 different outlets, spread across the farm. Record seconds for each and use the average.
-2. **EC reading** of the well water, taken at the outlet after the pump has run for a few minutes.
+2. **EC reading** of the irrigation water, taken at an outlet after the pump has run for a few minutes.
 3. Photograph the meter display and the bucket setup, with permission.
 
 ### Part C: owner uses the app (15 min, think aloud)

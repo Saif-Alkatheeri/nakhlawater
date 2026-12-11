@@ -1,7 +1,9 @@
 // All user-facing text goes through t(). App UI: English + Arabic (RTL).
-// The Arabic UI uses a light Emirati / Gulf register for everyday prompts
-// ("كم نخلة عندك؟", "السطل تروس") and clear, plain Arabic for warnings and
-// method text, so it reads naturally to Liwa owners without losing precision.
+// The Arabic UI is written in light Emirati Arabic ("كم نخلة عندك؟",
+// "لين ينترس السطل", "طرّش", "جذي", "درنفيس"; never Kuwaiti/Levantine words
+// like "شلون"), with numbers agreeing with their words via {n|min} (see
+// counted() below). Farms irrigate from tanks (درامات / تانكي), so the text
+// says "the water you irrigate with", never "well water".
 // Worker schedule card: 6 languages (see WORKER below).
 // Translations other than English are drafts that need a native-speaker check
 // before real use; see docs/translations.md.
@@ -43,8 +45,8 @@ const STRINGS = {
     step2: "Number of palms",
     palms_ph: "e.g. 120",
 
-    step3: "Well water salinity",
-    step3_hint: "From an ADAFSA water test or an EC meter. Leave empty if you don't know; we will use a regional estimate.",
+    step3: "Irrigation water salinity",
+    step3_hint: "The water you irrigate the palms with (from your tanks). Enter it from an ADAFSA water test or an EC meter. Leave it empty if you don't know; we will use a regional estimate.",
     unit_ds: "EC (dS/m)",
     unit_ppm: "TDS (ppm)",
     ec_ph: "e.g. 4.0",
@@ -72,24 +74,25 @@ const STRINGS = {
     err_no_palms: "Please enter the number of palms.",
     err_palms_max: "That is more palms than one farm can have. Please check the number.",
     err_ec_unit: "That number looks like a TDS (ppm) reading. Change the unit next to it to \"TDS (ppm)\".",
-    err_ec_high: "That salinity is higher than any Liwa well. Please check the reading and the unit.",
+    err_ec_high: "That salinity is higher than irrigation water in Liwa normally is. Please check the reading and the unit.",
     err_bucket: "Please check the bucket test: the bucket is up to 100 litres and the time up to 1 hour.",
-    err_invalid: "Some values look wrong. Please check them and try again.",    err_server: "Could not reach the NakhlaWater server. Check your connection and try again.",
+    err_invalid: "Some values look wrong. Please check them and try again.",
+    err_server: "Could not reach the NakhlaWater server. Check your connection and try again.",
 
     act_title: "What to do this week",
     act_change: "Set each valve to {new} min instead of {cur} min ({days}).",
     act_increase: "Increase each valve from {cur} to {new} min ({days}). Right now there is not enough water to wash the salt out of the root zone.",
     act_keep: "Keep about {cur} min per valve: you are already in the safe range. Never go below {min} min.",
     act_run: "Run each valve for {new} min ({days}), starting at {start}.",
-    act_save: "That saves about {pct}% of the water ({m3} m³) and {pump} pump hours every week.",
+    act_save: "That saves about {pct}% of the water ({m3} m³) and {pump|hour} of pumping every week.",
     act_trial: "That is a big change, so try it on one valve first for 1–2 weeks. Check that the soil is still moist about 30 cm down (push in a stick or screwdriver) and that the palms look the same, then change the other valves.",
     act_send: "Send the schedule card below to your worker on WhatsApp, in their language.",
     act_bucket: "Do the 1-minute bucket test (step 4) to get the exact minutes for each valve.",
     act_zones: "Walk to the orange areas on the map first and check the drippers, hoses and soil there.",
-    act_ec: "Get your well water tested for salt (ADAFSA, or an EC meter). The answer will be more precise.",
+    act_ec: "Get your irrigation water tested for salt (ADAFSA, or an EC meter). The answer will be more precise.",
     act_weekly: "Check again next week. Palms need more water as it gets hotter: about 2–3 times more in summer than in winter.",
     days_every: "every day",
-    days_n: "{n} days a week",
+    days_n: "{n|day} a week",
     range: "{lo}–{hi}",
     res_title: "Safe water this week",
     per_palm_week: "litres per palm per week",
@@ -100,7 +103,7 @@ const STRINGS = {
     split_leach: "Salt washing",
     split_safety: "Safety margin",
     why_title: "Why not less?",
-    why_body: "Your well water carries salt. If you give only what the palm drinks, that salt stays in the root zone and the soil gets saltier every week. The extra \"salt washing\" water ({lo}–{hi}% of the total) pushes the salt below the roots.",
+    why_body: "Your irrigation water carries salt. If you give only what the palm drinks, that salt stays in the root zone and the soil gets saltier every week. The extra \"salt washing\" water ({lo}–{hi}% of the total) pushes the salt below the roots.",
 
     now_title: "Your farm today",
     now_line: "Now: about {l} L per palm per week",
@@ -136,7 +139,7 @@ const STRINGS = {
     src_et0_fallback: "Weather: typical Liwa ET0 for this month (live weather was unavailable)",
     src_leaching: "Salt washing: FAO date palm salt-tolerance table (Table 39) and the FAO-29 leaching formula",
     src_safety: "Safety margin: 10–25% (ICBA date palm guideline)",
-    src_ecw: "Salinity: regional estimate for Liwa wells (IWMI 2017). Measure your own well water for a reliable result.",
+    src_ecw: "Salinity: regional estimate for Liwa groundwater (IWMI 2017). Measure the water you irrigate with for a reliable result.",
     src_method_link: "Full method and limitations (GitHub)",
 
     salinity_ok: "Water salinity is within the date palm's no-yield-loss limit.",
@@ -144,16 +147,16 @@ const STRINGS = {
     salinity_high: "Very salty water: yield losses of 10–50% are possible. Keep to the safe range and consider blending with better water.",
     salinity_severe: "Extremely salty water: beyond the level where date palm yield halves. Get advice from ADAFSA extension services.",
 
-    warn_ec_estimated: "Salinity was estimated. Measure your well water for a reliable answer.",
+    warn_ec_estimated: "Salinity was estimated. Measure the water you irrigate with for a reliable answer.",
     warn_weather_fallback: "Live weather was unavailable; using typical weather for this month.",
     warn_palm_density_high: "That is a lot of palms for this area. Please check the palm count or the farm outline.",
     warn_under_leaching: "Warning: current watering is below the safe minimum for this water's salt level.",
     footer: "Free and open source. Results are estimates; they do not replace advice from ADAFSA or an agronomist.",
 
     intro: "3 steps: draw your farm → enter palms and water → get a safe schedule for your worker.",
-    waking_banner: "⏳ Starting the free server… this can take up to a minute the first time. You can start drawing your farm.",
+    waking_banner: "⏳ The free server sleeps when nobody is using it. Waking it up… this can take up to a minute. You can start drawing your farm.",
     server_ready: "✓ Server ready.",
-    waking: "Starting the server… the first use can take up to a minute.",
+    waking: "Waking up the server… this can take up to a minute.",
 
     unit_s: "s",
     unit_l: "L",
@@ -166,8 +169,8 @@ const STRINGS = {
 
     sat_title: "Satellite check",
     sat_loading: "Checking the latest satellite image…",
-    sat_image: "Image: {date} · {cloud}% cloud · {age} days old",
-    sat_images: "Images: {from} – {to} · {n} clear dates combined · newest is {age} days old",
+    sat_image: "Image: {date} · {cloud}% cloud · {age|day} old",
+    sat_images: "Images: {from} – {to} · {n|img} without cloud combined · newest is {age|day} old",
     sat_older: "Older image: no clear one in the last 10 days.",
     sat_weaker_pct: "About {pct}% of your farm (orange on the map) looks weaker than the rest. Check the drippers, hoses and soil there first.",
     sat_mixed: "Note: grass or fodder under the palms looks greener from space, and gaps or bare sand look weaker. So orange means \"look here first\", not \"these palms are sick\".",
@@ -200,46 +203,46 @@ const STRINGS = {
     gps_corner_btn: "📍 هني",
     gps_waiting: "قاعدين ناخذ موقعك من الـ GPS… اوقف ثابت عند الزاوية.",
     gps_added: "انضافت الزاوية {n} (الدقة تقريباً {acc} م). امشِ للزاوية اللي بعدها.",
-    gps_weak: "الـ GPS بعده مب دقيق (±{acc} م). اوقف في مكان مفتوح كم ثانية واضغط مرة ثانية.",
+    gps_weak: "الـ GPS بعده مب دقيق (±{acc} م). اوقف في مكان مفتوح شوي واضغط مرة ثانية.",
     draw_fixed: "رتّبنا الزوايا عشان الحدود ما تتقاطع.",
     locate_asking: "إذا التلفون سألك عن الموقع، اضغط «سماح».",
-    locate_denied: "الموقع مقفول لهذي الصفحة. اضغط على القفل 🔒 (أو ⓘ) جنب عنوان الموقع فوق، وخلّ «الموقع» مسموح، وبعدها اضغط «موقعي» مرة ثانية. في الآيفون: الإعدادات › الخصوصية › خدمات الموقع › Safari. أو حرّك الخريطة بيدك.",
+    locate_denied: "الموقع مقفول لهالصفحة. اضغط على القفل 🔒 (أو ⓘ) جنب عنوان الموقع فوق، وخلّ «الموقع» مسموح، وبعدها اضغط «موقعي» مرة ثانية. في الآيفون: الإعدادات › الخصوصية › خدمات الموقع › Safari. أو حرّك الخريطة بيدك.",
     locate_timeout: "تحديد الموقع طوّل. جرّب مرة ثانية في مكان مفتوح، أو حرّك الخريطة بيدك.",
-    locate_unavailable: "ما قدرنا نحدد موقعك. تأكد إن خدمة الموقع (GPS) شغّالة في إعدادات التلفون، أو حرّك الخريطة بيدك.",
+    locate_unavailable: "ما قدرنا نحدد موقعك. تأكد إن الموقع (GPS) شغّال في إعدادات التلفون، أو حرّك الخريطة بيدك.",
     locate_unsupported: "هالمتصفح ما يقدر يحدد موقعك. حرّك الخريطة بيدك.",
     bg_photo: "صورة {date}",
     bg_photo_nodate: "صورة واضحة",
     bg_week: "هالأسبوع {date}",
     bg_week_loading: "هالأسبوع…",
-    bg_week_wait: "قاعد نحمّل صورة القمر الصناعي لهالأسبوع…",
-    bg_week_failed: "صورة هالأسبوع ما تحمّلت، فرجعنا للصورة المفصّلة. حاول مرة ثانية بعد دقيقة.",
+    bg_week_wait: "قاعدين نحمّل صورة القمر الصناعي حق هالأسبوع…",
+    bg_week_failed: "صورة هالأسبوع ما تحمّلت، فرجّعنا الصورة الواضحة. جرّب مرة ثانية بعد دقيقة.",
 
     step1: "مزرعتك",
-    step1_hint: "على الخريطة: اضغط «موقعي» إذا انت في المزرعة، بعدها «ارسم المزرعة» واضغط على كل زاوية. إذا مزرعتك أجدد من الصورة، اختار «هالأسبوع» فوق الخريطة، أو امشِ لكل زاوية واضغط 📍.",
+    step1_hint: "على الخريطة: اضغط «موقعي» إذا انت في المزرعة، بعدين «ارسم المزرعة» واضغط على كل زاوية. إذا مزرعتك أجدد من الصورة، اختار «هالأسبوع» فوق الخريطة، أو امشِ لكل زاوية واضغط 📍.",
     farm_none: "بعدك ما رسمتها",
     farm_area: "مساحة المزرعة: {ha} هكتار",
 
     step2: "كم نخلة عندك؟",
     palms_ph: "مثلاً 120",
 
-    step3: "ملوحة ماي البئر",
-    step3_hint: "من فحص الماي عند جهاز أبوظبي للزراعة والسلامة الغذائية أو جهاز قياس EC. إذا ما تعرفها خلّها فاضية، وبنستخدم تقدير للمنطقة.",
+    step3: "ملوحة ماي الري",
+    step3_hint: "الماي اللي تسقي منه النخل (من الدرامات أو التانكي). إذا فحصته عند جهاز أبوظبي للزراعة والسلامة الغذائية أو بجهاز EC، اكتب الرقم. إذا ما تعرفه خلّه فاضي، وبنحط تقدير للمنطقة.",
     unit_ds: "EC (ديسيسيمنز/م)",
     unit_ppm: "TDS (جزء بالمليون)",
     ec_ph: "مثلاً 4.0",
 
     step4: "اختبار السطل (دقيقة وحدة)",
-    optional: "ننصح فيه",
-    step4_hint: "حط سطل تحت نقّاط أو هوز عند نخلة وحدة. شغّل المؤقت، ووقّفه لين يتروس السطل.",
+    optional: "ننصحك فيه",
+    step4_hint: "حط سطل تحت نقّاط أو هوز عند نخلة وحدة. شغّل المؤقت، ووقّفه لين ينترس السطل.",
     bucket_l: "حجم السطل (لتر)",
-    seconds: "كم ثانية لين يتروس",
+    seconds: "كم ثانية لين ينترس",
     outlets: "كم نقّاط / هوز لكل نخلة",
     timer_start: "شغّل المؤقت",
-    timer_stop: "السطل تروس",
+    timer_stop: "السطل انترس",
     timer_reset: "من جديد",
 
     step5: "الري الحين",
-    step5_hint: "شلون تسقون المزرعة الحين، عشان نبيّن لك كم بتوفّر.",
+    step5_hint: "كيف تسقون المزرعة الحين؟ عشان نبيّن لك كم بتوفّر.",
     cur_minutes: "كم دقيقة لكل محبس الحين",
     sessions: "كم يوم في الأسبوع",
     valves: "كم محبس",
@@ -249,26 +252,27 @@ const STRINGS = {
     calculating: "قاعدين نحسب…",
     err_no_farm: "ارسم مزرعتك على الخريطة أول.",
     err_no_palms: "اكتب كم نخلة عندك.",
-    err_palms_max: "هالعدد أكثر من اللي ممكن تكون في مزرعة وحدة. تأكد من الرقم.",
+    err_palms_max: "هالعدد أكثر من اللي ممكن يكون في مزرعة وحدة. تأكد من الرقم.",
     err_ec_unit: "هالرقم شكله قراءة TDS (جزء بالمليون). غيّر الوحدة اللي جنبه إلى «TDS (جزء بالمليون)».",
-    err_ec_high: "هالملوحة أعلى من أي بئر في ليوا. تأكد من القراءة والوحدة.",
+    err_ec_high: "هالملوحة أعلى من أي ماي ري في ليوا. تأكد من القراءة والوحدة.",
     err_bucket: "تأكد من اختبار السطل: السطل لين 100 لتر والوقت لين ساعة.",
-    err_invalid: "في أرقام شكلها غلط. تأكد منها وجرّب مرة ثانية.",    err_server: "ما قدرنا نوصل للسيرفر. تأكد من الإنترنت وجرّب مرة ثانية.",
+    err_invalid: "في أرقام شكلها غلط. تأكد منها وجرّب مرة ثانية.",
+    err_server: "ما قدرنا نوصل للسيرفر. تأكد من الإنترنت وجرّب مرة ثانية.",
 
     act_title: "شو تسوي هالأسبوع",
-    act_change: "خلّ كل محبس {new} دقيقة بدال {cur} دقيقة ({days}).",
-    act_increase: "زِد كل محبس من {cur} إلى {new} دقيقة ({days}). الماي الحين ما يكفي يغسل الملح من عند العروق.",
-    act_keep: "خلّك على {cur} دقيقة تقريباً لكل محبس: انت داخل النطاق الآمن. لا تنزل تحت {min} دقيقة.",
-    act_run: "شغّل كل محبس {new} دقيقة ({days})، تبدأ الساعة {start}.",
-    act_save: "كذا توفّر تقريباً {pct}٪ من الماي ({m3} م³) و{pump} ساعة تشغيل مضخة كل أسبوع.",
-    act_trial: "هذا تغيير كبير، فجرّبه أول على محبس واحد لمدة أسبوع أو أسبوعين. تأكد إن التربة بعدها رطبة على عمق 30 سم تقريباً (دخّل عود أو مفك) وإن النخل ما تغيّر، بعدها غيّر باقي المحابس.",
-    act_send: "أرسل جدول العامل اللي تحت للعامل في الواتساب، بلغته.",
-    act_bucket: "سوّ اختبار السطل (الخطوة 4) عشان نعطيك كم دقيقة بالضبط لكل محبس.",
-    act_zones: "امشِ أول للمناطق البرتقالية في الخريطة وشيّك على النقّاطات والهوزات والتربة هناك.",
-    act_ec: "افحص ملوحة ماي البئر (جهاز أبوظبي للزراعة والسلامة الغذائية أو جهاز EC). النتيجة بتصير أدق.",
-    act_weekly: "رجّع شيّك الأسبوع الياي. النخل يبا ماي أكثر كل ما الجو حرّ: تقريباً 2 إلى 3 أضعاف في الصيف عن الشتا.",
+    act_change: "خلّ كل محبس {new|min} بدال {cur|min} ({days}).",
+    act_increase: "زِد كل محبس من {cur|min} إلى {new|min} ({days}). الماي الحين ما يكفي يغسل الملح من عند العروق.",
+    act_keep: "خلّك على {cur|min} تقريباً لكل محبس: انت داخل الحد الآمن. لا تنزل عن {min|min}.",
+    act_run: "شغّل كل محبس {new|min} ({days})، تبدا الساعة {start}.",
+    act_save: "جذي توفّر تقريباً {pct}٪ من الماي ({m3} م³) و{pump|hour} تشغيل مضخة كل أسبوع.",
+    act_trial: "هذا تغيير كبير، فجرّبه أول على محبس واحد أسبوع أو أسبوعين. تأكد إن التربة بعدها مبلولة على عمق 30 سم تقريباً (دخّل عود أو درنفيس) وإن النخل ما تغيّر، بعدين غيّر باقي المحابس.",
+    act_send: "طرّش جدول العامل اللي تحت للعامل على الواتساب، بلغته.",
+    act_bucket: "سوِّ اختبار السطل (الخطوة 4) عشان نعطيك كم دقيقة بالضبط لكل محبس.",
+    act_zones: "امشِ أول للأماكن البرتقالية في الخريطة وشيّك على النقّاطات والهوزات والتربة هناك.",
+    act_ec: "افحص ملوحة الماي اللي تسقي منه (عند جهاز أبوظبي للزراعة والسلامة الغذائية أو بجهاز EC). النتيجة بتطلع أدق.",
+    act_weekly: "شيّك مرة ثانية الأسبوع الياي. النخل يبا ماي أكثر كل ما الجو يحرّ: تقريباً ضعفين إلى 3 أضعاف في الصيف عن الشتا.",
     days_every: "كل يوم",
-    days_n: "{n} أيام في الأسبوع",
+    days_n: "{n|day} في الأسبوع",
     range: "{lo} إلى {hi}",
     res_title: "الماي الآمن هالأسبوع",
     per_palm_week: "لتر لكل نخلة في الأسبوع",
@@ -277,92 +281,92 @@ const STRINGS = {
     split_title: "وين يروح الماي (لكل نخلة في اليوم)",
     split_need: "حاجة النخلة",
     split_leach: "غسيل الملح",
-    split_safety: "هامش أمان",
+    split_safety: "زيادة للأمان",
     why_title: "ليش مب أقل؟",
-    why_body: "ماي البئر فيه ملح. إذا عطيت النخلة بس اللي تشربه، الملح يقعد عند العروق والتربة تملح أكثر كل أسبوع. الماي الزيادة حق «غسيل الملح» ({lo} إلى {hi}٪ من المجموع) يدز الملح تحت العروق.",
+    why_body: "الماي اللي تسقي فيه مالح. إذا عطيت النخلة بس اللي تشربه، الملح يقعد عند العروق والتربة تملح أكثر كل أسبوع. الماي الزيادة حق «غسيل الملح» ({lo} إلى {hi}٪ من المجموع) يدز الملح تحت العروق.",
 
     now_title: "مزرعتك الحين",
     now_line: "الحين: تقريباً {l} لتر لكل نخلة في الأسبوع",
     status_over: "أكثر من الحاجة. تقدر تقلل الماي بأمان.",
-    status_within: "انت داخل النطاق الآمن. خلّك عليه.",
-    status_under: "أقل من الحد الأدنى الآمن. الملح ممكن يتجمّع في التربة. زِد الري.",
+    status_within: "انت داخل الحد الآمن. خلّك عليه.",
+    status_under: "أقل من الحد الآمن. الملح ممكن يتجمّع في التربة. زِد الري.",
     save_pct: "ماي أقل",
     save_m3: "م³ توفير في الأسبوع",
-    save_pump: "ساعة تشغيل مضخة أقل في الأسبوع",
+    save_pump: "ساعات تشغيل مضخة أقل في الأسبوع",
 
     card_heading: "جدول العامل",
     card_lang: "لغة العامل",
-    card_need_bucket: "سوّ اختبار السطل (الخطوة 4) عشان نحوّل اللترات لدقايق لكل محبس.",
-    share_wa: "أرسل في الواتساب",
+    card_need_bucket: "سوِّ اختبار السطل (الخطوة 4) عشان نحوّل اللترات لدقايق لكل محبس.",
+    share_wa: "طرّش على الواتساب",
     share_any: "شارك",
-    copy: "انسخ النص",
-    copied: "انتسخ",
-    card_assume: "نفترض إن كل محبس يسقي نفس عدد النخل، والمحابس تشتغل وحدة بعد وحدة.",
+    copy: "انسخ الكلام",
+    copied: "انتسخ ✓",
+    card_assume: "على اعتبار إن كل محبس يسقي نفس عدد النخل، والمحابس تشتغل وحدة ورا الثانية.",
 
-    weather_line: "طلب التبخر هالأسبوع (ET0): {et0} مم/يوم{past}",
-    weather_past: " (الأسبوع اللي طاف: {past} مم/يوم)",
-    ec_line_measured: "الملوحة المستخدمة: {ec} ديسيسيمنز/م (قياسك)",
-    ec_line_default: "الملوحة المستخدمة: {lo} إلى {hi} ديسيسيمنز/م (تقدير للمنطقة، مب مقاسة)",
-    flow_line: "التدفق المقاس: {lpm} لتر/دقيقة لكل نخلة",
+    weather_line: "التبخر هالأسبوع (ET0): {et0} مم في اليوم{past}",
+    weather_past: " (الأسبوع اللي طاف: {past} مم في اليوم)",
+    ec_line_measured: "الملوحة اللي حسبنا عليها: {ec} ديسيسيمنز/م (قياسك)",
+    ec_line_default: "الملوحة اللي حسبنا عليها: {lo} إلى {hi} ديسيسيمنز/م (تقدير للمنطقة، مب مقاسة)",
+    flow_line: "الماي اللي قسته: {lpm} لتر في الدقيقة لكل نخلة",
     confidence: "مستوى الثقة: {level}",
-    conf_low: "منخفض",
+    conf_low: "قليل",
     conf_medium: "متوسط",
-    conf_high: "مرتفع",
+    conf_high: "عالي",
     sources: "المصادر وطريقة الحساب",
 
     src_palm_need: "حاجة النخلة: 17 إلى 24 لتر لكل مم من ET0، معايرة على قياسات تدفق العصارة في مزارع الإمارات (إيكبا؛ المعيني وآخرون 2019)",
     src_et0_live: "الطقس: التبخر المرجعي (ET0، طريقة الفاو 56) عند مزرعتك هالأسبوع، من Open-Meteo",
-    src_et0_fallback: "الطقس: معدل ET0 المعتاد في ليوا لهذا الشهر (الطقس المباشر ما كان متوفر)",
+    src_et0_fallback: "الطقس: التبخر المعتاد في ليوا لهالشهر (الطقس المباشر ما كان متوفر)",
     src_leaching: "غسيل الملح: جدول تحمّل نخيل التمر للملوحة من الفاو (الجدول 39) ومعادلة الغسيل في نشرة الفاو 29",
-    src_safety: "هامش الأمان: 10 إلى 25٪ (دليل إيكبا لنخيل التمر)",
-    src_ecw: "الملوحة: تقدير لآبار ليوا (IWMI 2017). قِس ماي بئرك عشان نتيجة أدق.",
+    src_safety: "الزيادة للأمان: 10 إلى 25٪ (دليل إيكبا لنخيل التمر)",
+    src_ecw: "الملوحة: تقدير لماي ليوا الجوفي (IWMI 2017). قيس الماي اللي تسقي فيه عشان نتيجة أدق.",
     src_method_link: "طريقة الحساب كاملة وحدودها (GitHub، بالإنجليزي)",
 
     salinity_ok: "ملوحة الماي ضمن الحد اللي ما يقلل إنتاج النخل.",
-    salinity_caution: "ماي مالح: ممكن ينقص الإنتاج لين 10٪ تقريباً. لا تنزل تحت النطاق الآمن؛ ماي غسيل الملح مهم.",
-    salinity_high: "ماي مالح وايد: ممكن ينقص الإنتاج من 10 إلى 50٪. التزم بالنطاق الآمن وفكّر تخلطه بماي أحسن.",
-    salinity_severe: "ماي مالح جداً: أعلى من المستوى اللي ينقص عنده إنتاج النخل للنص. اطلب نصيحة الإرشاد الزراعي في جهاز أبوظبي للزراعة والسلامة الغذائية.",
+    salinity_caution: "الماي مالح: ممكن ينقص الإنتاج لين 10٪ تقريباً. لا تنزل تحت الحد الآمن؛ ماي غسيل الملح مهم.",
+    salinity_high: "الماي مالح وايد: ممكن ينقص الإنتاج من 10 إلى 50٪. التزم بالحد الآمن وحاول تخلطه بماي أعذب.",
+    salinity_severe: "الماي مالح بزيادة: أعلى من الحد اللي ينقص عنده إنتاج النخل للنص. خذ نصيحة الإرشاد الزراعي في جهاز أبوظبي للزراعة والسلامة الغذائية.",
 
-    warn_ec_estimated: "الملوحة تقديرية. قِس ماي البئر عشان نتيجة أدق.",
-    warn_weather_fallback: "الطقس المباشر ما كان متوفر؛ استخدمنا الطقس المعتاد لهذا الشهر.",
+    warn_ec_estimated: "الملوحة تقديرية. قيس الماي اللي تسقي فيه عشان نتيجة أدق.",
+    warn_weather_fallback: "الطقس المباشر ما كان متوفر؛ حسبنا على الطقس المعتاد لهالشهر.",
     warn_palm_density_high: "عدد النخل وايد على هالمساحة. تأكد من العدد أو من حدود المزرعة.",
-    warn_under_leaching: "تحذير: الري الحين أقل من الحد الأدنى الآمن لملوحة هالماي.",
+    warn_under_leaching: "انتبه: الري الحين أقل من الحد الآمن لملوحة هالماي.",
     footer: "مجاني ومفتوح المصدر. النتايج تقديرية وما تغني عن نصيحة جهاز أبوظبي للزراعة والسلامة الغذائية أو مهندس زراعي.",
 
     intro: "3 خطوات: ارسم مزرعتك ← اكتب عدد النخل والماي ← خذ جدول ري آمن للعامل.",
-    waking_banner: "⏳ قاعدين نشغّل السيرفر المجاني… أول مرة ممكن ياخذ لين دقيقة. تقدر تبدا ترسم مزرعتك.",
+    waking_banner: "⏳ السيرفر المجاني يرقد إذا محد استخدمه، وقاعدين نقوّمه… ممكن ياخذ لين دقيقة. تقدر تبدا ترسم مزرعتك.",
     server_ready: "✓ السيرفر جاهز.",
-    waking: "قاعدين نشغّل السيرفر… أول مرة ممكن تاخذ لين دقيقة.",
+    waking: "قاعدين نقوّم السيرفر… ممكن ياخذ لين دقيقة.",
 
     unit_s: "ث",
     unit_l: "لتر",
-    wl_en: "الإنجليزية",
-    wl_ar: "العربية",
+    wl_en: "الإنجليزي",
+    wl_ar: "العربي",
     wl_ur: "الأوردو",
-    wl_hi: "الهندية",
-    wl_ml: "المالايالامية",
-    wl_bn: "البنغالية",
+    wl_hi: "الهندي",
+    wl_ml: "المليباري",
+    wl_bn: "البنغالي",
 
     sat_title: "فحص بالقمر الصناعي",
     sat_loading: "قاعدين نشيّك على آخر صورة من القمر الصناعي…",
-    sat_image: "الصورة: {date} · غيوم {cloud}٪ · عمرها {age} يوم",
-    sat_images: "الصور: من {from} إلى {to} · {n} صور صافية مدموجة · أحدثها عمرها {age} يوم",
+    sat_image: "الصورة: {date} · غيوم {cloud}٪ · عمرها {age|day}",
+    sat_images: "الصور: من {from} إلى {to} · دمجنا {n|img} بدون غيوم · أحدثها عمرها {age|day}",
     sat_older: "صورة أقدم: ما في صورة صافية في آخر 10 أيام.",
     sat_weaker_pct: "تقريباً {pct}٪ من مزرعتك (البرتقالي على الخريطة) باينة أضعف من الباقي. شيّك على النقّاطات والهوزات والتربة هناك أول.",
-    sat_mixed: "انتبه: الحشيش أو البرسيم تحت النخل يبان أخضر أكثر من الفضاء، والفراغات أو الرمل يبانون أضعف. فالبرتقالي معناه «شيّك هني أول»، مب «هالنخل مريض».",
-    sat_none_weaker: "ما في منطقة باينة أضعف بوضوح من باقي المزرعة.",
+    sat_mixed: "انتبه: الحشيش أو اليت تحت النخل يبان أخضر أكثر من فوق، والفراغات أو الرمل يبانون أضعف. فالبرتقالي معناه «شيّك هني أول»، مب «هالنخل مريض».",
+    sat_none_weaker: "ما في مكان باين أضعف بوضوح من باقي المزرعة.",
     sat_legend_weaker: "أضعف",
     sat_legend_stronger: "أقوى",
     sat_trend: "مقارنة مع {date}: {dir}",
     trend_greener: "أخضر أكثر",
-    trend_stable: "تقريباً نفسها",
+    trend_stable: "تقريباً نفسه",
     trend_less_green: "أقل خضار: شيّك على الري",
-    sat_relative: "مقارنة نسبية بس: نقارن أجزاء مزرعتك ببعضها. ندمج أكثر من صورة عشان يوم غبار واحد ما يطلّع منطقة ضعيفة غلط، والبكسلات اللي على الحدود بالضبط ما نحسبها لأنها تخلط النخل بالرمل. صور القمر الصناعي ما تُستخدم لحساب اللترات.",
+    sat_relative: "مقارنة بين أجزاء مزرعتك بس. ندمج أكثر من صورة عشان يوم غبار واحد ما يطلّع مكان ضعيف غلط، وما نحسب البكسلات اللي على الحدود لأنها تخلط النخل بالرمل. صور القمر الصناعي ما نستخدمها لحساب اللترات.",
     sat_sparse: "الخضار قليل داخل هالحدود في صورة القمر الصناعي ({date}). يمكن المزرعة جديدة أو النخل متفرق أو ما ينسقى، أو الحدود مب مضبوطة.",
-    sat_too_small: "المزرعة أصغر من إنها تنقارن بصور دقتها 10 م.",
-    sat_too_large: "الحدود أكبر من المسموح لفحص القمر الصناعي (500 هكتار كحد أقصى).",
-    sat_no_image: "ما في صورة صافية في آخر 30 يوم. تقدير الماي على الطقس بس.",
-    sat_unavailable: "خدمة القمر الصناعي مب متوفرة الحين. تقدير الماي ما تأثر.",
+    sat_too_small: "المزرعة صغيرة وايد على صور القمر الصناعي (دقتها 10 م).",
+    sat_too_large: "الحدود أكبر من المسموح لفحص القمر الصناعي (500 هكتار بالأكثر).",
+    sat_no_image: "ما في صورة صافية في آخر 30 يوم. حسبنا الماي على الطقس بس.",
+    sat_unavailable: "خدمة القمر الصناعي مب متوفرة الحين. حساب الماي ما تأثر.",
   },
 };
 
@@ -374,7 +378,7 @@ const WORKER = {
     name: "English",
     title: "Watering schedule",
     every_day: "Every day",
-    days_week: "{n} days a week",
+    days_week: "{n|day} a week",
     valve: "Valve {n}",
     minutes: "{m} min",
     min_rule: "Never less than {m} min per valve, or salt stays in the soil.",
@@ -386,13 +390,13 @@ const WORKER = {
     name: "العربية",
     title: "جدول الري",
     every_day: "كل يوم",
-    days_week: "{n} أيام في الأسبوع",
+    days_week: "{n|day} في الأسبوع",
     valve: "المحبس {n}",
-    minutes: "{m} دقيقة",
-    min_rule: "لا تشغّله أقل من {m} دقيقة لكل محبس، وإلا الملح يقعد في التربة.",
+    minutes: "{m|min}",
+    min_rule: "لا تشغّل أي محبس أقل من {m|min}، وإلا الملح يقعد في التربة.",
     max_rule: "ولا أكثر: الماي الزيادة يروح خسارة.",
     week_of: "أسبوع {date}",
-    ask_owner: "إذا النخل بان ضعيف، خبّر صاحب المزرعة.",
+    ask_owner: "إذا النخل بان ضعيف، خبّر صاحب العزبة.",
   },
   ur: {
     name: "اردو",
@@ -447,18 +451,54 @@ const RTL_LANGS = ["ar", "ur"];
 
 let LANG = "en";
 
-function fill(s, vars) {
-  return s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+// Counted words. "{n|min}" in a string becomes the number with the right
+// word form, the way people actually say it:
+//   Arabic: 1 → "دقيقة", 2 → "دقيقتين", 3–10 → "3 دقايق", 11+ or 7.5 → "11 دقيقة"
+//   English: 1 → "1 day", 3 → "3 days"
+const COUNTED = {
+  ar: {
+    min: ["دقيقة", "دقيقتين", "دقايق", "دقيقة"],
+    day: ["يوم", "يومين", "أيام", "يوم"],
+    hour: ["ساعة", "ساعتين", "ساعات", "ساعة"],
+    img: ["صورة", "صورتين", "صور", "صورة"],
+  },
+  en: {
+    min: ["min", "min"],
+    day: ["day", "days"],
+    hour: ["hour", "hours"],
+    img: ["image", "images"],
+  },
+};
+
+function counted(lang, value, unit) {
+  const forms = (COUNTED[lang] || COUNTED.en)[unit] || COUNTED.en[unit];
+  if (!forms) return String(value);
+  const n = Number(String(value).replace(/,/g, ""));
+  const whole = Number.isInteger(n);
+  if (forms.length === 4) {
+    if (whole && n === 1) return forms[0];
+    if (whole && n === 2) return forms[1];
+    if (whole && n >= 3 && n <= 10) return `${value} ${forms[2]}`;
+    return `${value} ${forms[3]}`;
+  }
+  return `${value} ${whole && n === 1 ? forms[0] : forms[1]}`;
+}
+
+function fill(s, vars, lang = LANG) {
+  return s.replace(/\{(\w+)(?:\|(\w+))?\}/g, (m, k, unit) => {
+    if (!(k in vars)) return m;
+    return unit ? counted(lang, vars[k], unit) : vars[k];
+  });
 }
 
 function t(key, vars = {}) {
   const s = (STRINGS[LANG] && STRINGS[LANG][key]) ?? STRINGS.en[key] ?? key;
-  return fill(s, vars);
+  return fill(s, vars, STRINGS[LANG] && STRINGS[LANG][key] ? LANG : "en");
 }
 
 function tw(lang, key, vars = {}) {
   const s = (WORKER[lang] && WORKER[lang][key]) ?? WORKER.en[key] ?? key;
-  return fill(s, vars);
+  return fill(s, vars, WORKER[lang] && WORKER[lang][key] ? lang : "en");
 }
 
 function setLang(lang) {

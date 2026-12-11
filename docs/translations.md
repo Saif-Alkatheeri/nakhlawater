@@ -11,7 +11,12 @@ The card text is kept deliberately short and mostly numbers (valve, clock time, 
 
 ## Arabic style
 
-The Arabic app is called **ماي النخل** ("the palms' water"). Everyday prompts use a light Emirati / Gulf register that Liwa owners speak, for example «كم نخلة عندك؟», «السطل تروس» and «ليش مب أقل؟». Warnings, salinity levels and the method use clear, plain Arabic, so the meaning is never in doubt. Words that differ by region (طوي / بئر, هوز / خرطوم) should be confirmed during field visits.
+The Arabic app is called **ماي النخل** ("the palms' water"). All of it is written in light **Emirati** Arabic, as Liwa owners speak, for example «كم نخلة عندك؟», «لين ينترس السطل» and «ليش مب أقل؟». The wording was corrected by an Emirati reviewer (11 Dec 2026). The rules:
+
+- **Emirati words, not other dialects:** «كيف» not «شلون» (Kuwaiti); «ينترس» not «يتروس»; «طرّش» (send), «جذي» (like this), «درنفيس» (screwdriver), «مبلولة» (moist), «يرقد» (sleeps), «صاحب العزبة», «اليت» (fodder), «المليباري» (Malayalam).
+- **No "well" (بئر):** farms irrigate from storage tanks («الدرامات» / «التانكي»), and drilling wells without a permit is not allowed, so the app says «ماي الري» / «الماي اللي تسقي منه».
+- **Numbers agree with their words,** as people say them (`counted()` in `frontend/i18n.js`): «دقيقة», «دقيقتين», «3 دقايق» (3–10), «11 دقيقة» (11 and up, and decimals). The same goes for days (يوم / يومين / أيام), hours and images.
+- **Ranges use words:** «600 إلى 1,100», because a bare dash is ambiguous right-to-left.
 
 ## Review status
 

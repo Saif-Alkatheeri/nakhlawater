@@ -21,13 +21,13 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 </div>
 
 ![NakhlaWater on a phone: farm with satellite zones, the "What to do this week" list, and the worker card in Urdu](docs/phone-flow.jpg)
-<sub>Example inputs: 900 palms, well water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
+<sub>Example inputs: 900 palms, irrigation water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
 
 ## The problem
 
 Liwa's aquifer holds most of Abu Dhabi's remaining fresh groundwater, and it is falling and getting saltier. UAE field studies found farms applying roughly **1.5–3× what date palms actually use**, and date palm irrigation accounts for about a third of the emirate's groundwater use.
 
-The obvious fix, "use less water", has a trap: **Liwa well water is saline.** If a farm gives its palms only what they drink, the salt in that water stays in the root zone and the soil gets saltier every week. Overwatering wastes the aquifer; cutting too far salts the soil.
+The obvious fix, "use less water", has a trap: **Liwa's irrigation water is saline groundwater.** If a farm gives its palms only what they drink, the salt in that water stays in the root zone and the soil gets saltier every week. Overwatering wastes the aquifer; cutting too far salts the soil.
 
 ## What NakhlaWater does
 
