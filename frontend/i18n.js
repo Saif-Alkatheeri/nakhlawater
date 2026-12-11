@@ -470,10 +470,18 @@ const COUNTED = {
   },
 };
 
+// Zero said as words: an image taken today is "less than a day old".
+const COUNTED_ZERO = {
+  ar: { day: "أقل من يوم" },
+  en: { day: "less than a day" },
+};
+
 function counted(lang, value, unit) {
   const forms = (COUNTED[lang] || COUNTED.en)[unit] || COUNTED.en[unit];
   if (!forms) return String(value);
   const n = Number(String(value).replace(/,/g, ""));
+  const zero = (COUNTED_ZERO[lang] || COUNTED_ZERO.en)[unit];
+  if (n === 0 && zero) return zero;
   const whole = Number.isInteger(n);
   if (forms.length === 4) {
     if (whole && n === 1) return forms[0];
