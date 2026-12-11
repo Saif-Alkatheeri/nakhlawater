@@ -1,0 +1,19 @@
+# Render's free server sleeps after 15 minutes without visitors, and then the
+# first person to open the app waits up to a minute. A light /health call
+# every 10 minutes keeps it awake. One free service running all month is
+# about 744 hours, inside Render's 750 free hours.
+name: keep server awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --max-time 120 https://nakhlawater.onrender.com/health
