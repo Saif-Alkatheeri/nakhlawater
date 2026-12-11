@@ -266,3 +266,10 @@ details ul { padding-inline-start: 18px; }
   .big-num { font-size: 2.2rem; }
   .card-actions .btn { flex: 1 1 auto; }
 }
+
+/* Several farms: picker + small buttons under "Your farm" */
+.farm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 6px; }
+.farm-bar select { flex: 1 1 140px; min-width: 0; min-height: 40px; font-weight: 700; }
+.farm-bar .btn { min-height: 40px; padding: 6px 12px; font-size: 0.92rem; }
+.farm-bar .btn.icon { padding: 6px 10px; }
+.farm-bar [hidden] { display: none; }

@@ -30,6 +30,7 @@ function applyLang(lang) {
     $("timerOut").textContent = `${(secs > 0 ? secs : 0).toFixed(1)} ${t("unit_s")}`;
   }
   if (lastData) renderResult(lastData);
+  renderFarmBar();
   save();
 }
 langSel.addEventListener("change", () => applyLang(langSel.value));
@@ -458,23 +459,110 @@ $("timerReset").addEventListener("click", () => {
 });
 
 // ---------- Save / restore (this device only) ----------
+// Several farms (asked for by a tester who runs more than one): each keeps
+// its own outline and answers. Stored as { farms: [{name, farm, fields}], cur }.
 const FIELDS = ["palms", "ec", "ecUnit", "bucketL", "seconds", "outlets", "curMin", "sessions", "valves", "startTime"];
+const FIELD_DEFAULTS = Object.fromEntries(FIELDS.map((f) => {
+  const e = $(f);
+  return [f, e.tagName === "SELECT" ? e.options[0].value : e.defaultValue];
+}));
+let farms = [{ name: "", farm: null, fields: {} }];
+let curFarm = 0;
+
+function collectFarm() {
+  const fields = {};
+  for (const f of FIELDS) fields[f] = $(f).value;
+  farms[curFarm] = { ...farms[curFarm], farm: farmGeometry, fields };
+}
+function farmName(i) {
+  return farms[i].name || t("farm_n", { n: i + 1 });
+}
+function loadFarm(i) {
+  curFarm = i;
+  const f = farms[i];
+  for (const k of FIELDS) $(k).value = f.fields && f.fields[k] != null ? f.fields[k] : FIELD_DEFAULTS[k];
+  // Forget the previous farm's result and satellite view.
+  lastData = null;
+  $("result").hidden = true;
+  $("result").replaceChildren();
+  $("formError").hidden = true;
+  zones = null;
+  zonesFor = null;
+  zonesLayer.clearLayers();
+  farmLayer.clearLayers();
+  farmGeometry = null;
+  if (f.farm) showFarm(f.farm, true);
+  else { updateDrawLabel(); updateAreaOut(); }
+  renderFarmBar();
+}
+function renderFarmBar() {
+  const sel = $("farmSel");
+  sel.replaceChildren(...farms.map((_, i) => {
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = farmName(i);
+    return o;
+  }));
+  sel.value = curFarm;
+  const many = farms.length > 1;
+  sel.hidden = !many;
+  $("farmRename").hidden = !many;
+  $("farmDel").hidden = !many;
+  $("farmAdd").textContent = t(many ? "farm_add_more" : "farm_add");
+  $("farmRename").title = t("farm_rename");
+  $("farmDel").title = t("farm_delete");
+}
+$("farmSel").addEventListener("change", () => {
+  collectFarm();
+  loadFarm(parseInt($("farmSel").value, 10));
+  save();
+});
+$("farmAdd").addEventListener("click", () => {
+  if (farms.length >= 20) return;
+  collectFarm();
+  farms.push({ name: "", farm: null, fields: {} });
+  loadFarm(farms.length - 1);
+  save();
+  mapMsg("farm_added", 5000, "info", { name: farmName(curFarm) });
+});
+$("farmRename").addEventListener("click", () => {
+  const name = prompt(t("farm_rename_ask"), farmName(curFarm));
+  if (name == null) return;
+  farms[curFarm].name = name.trim().slice(0, 40);
+  renderFarmBar();
+  save();
+});
+$("farmDel").addEventListener("click", () => {
+  if (farms.length < 2 || !confirm(t("farm_delete_ask", { name: farmName(curFarm) }))) return;
+  farms.splice(curFarm, 1);
+  loadFarm(Math.max(0, curFarm - 1));
+  save();
+});
+
 function save() {
   try {
-    const data = { lang: LANG, farm: farmGeometry, cardLang: cardLang };
-    for (const f of FIELDS) data[f] = $(f).value;
+    collectFarm();
+    const data = { lang: LANG, cardLang, farms, cur: curFarm };
     localStorage.setItem(STORE_KEY, JSON.stringify(data));
   } catch { /* storage unavailable: fine */ }
 }
 function restore() {
   try {
     const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (!data) return "en";
-    for (const f of FIELDS) if (data[f] != null && data[f] !== "") $(f).value = data[f];
-    if (data.farm) showFarm(data.farm, true);
+    if (!data) { renderFarmBar(); return "en"; }
+    if (Array.isArray(data.farms) && data.farms.length) {
+      farms = data.farms;
+    } else {
+      // Saved by the one-farm version: keep it as the first farm.
+      const fields = {};
+      for (const f of FIELDS) if (data[f] != null && data[f] !== "") fields[f] = data[f];
+      farms = [{ name: "", farm: data.farm || null, fields }];
+    }
     if (data.cardLang && WORKER[data.cardLang]) cardLang = data.cardLang;
+    LANG = data.lang || "en"; // so default farm names come out in the right language
+    loadFarm(Math.min(Math.max(0, data.cur | 0), farms.length - 1));
     return data.lang || "en";
-  } catch { return "en"; }
+  } catch { renderFarmBar(); return "en"; }
 }
 document.getElementById("form").addEventListener("change", save);
 
@@ -798,12 +886,16 @@ function renderActions() {
       } else if (cur.status === "under") {
         items.push([t("act_increase", { new: target, cur: now, days }), true]);
       } else {
-        items.push([t("act_keep", { cur: now, min: sch.min_safe_minutes }), false]);
+        // Name the card's time too, so the step and the card never disagree.
+        items.push([t("act_keep", { cur: now, new: target, min: sch.min_safe_minutes }), false]);
       }
     } else {
       items.push([t("act_run", { new: target, days, start: sch.slots[0].start }), false]);
     }
     items.push([t("act_send"), false]);
+    // Midday watering loses more to evaporation (a tester started at 10:00).
+    const start = sch.slots[0].start;
+    if (start >= "08:00" && start < "17:00") items.push([t("act_time", { start }), false]);
   } else {
     items.push([t("act_bucket"), false]);
   }

@@ -92,10 +92,11 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 |---|---|
 | Safe-water model with leaching, live ET0, map | ✅ done |
 | Bucket test, savings, worker schedule card, WhatsApp share | ✅ done |
-| Phone-first interface, Arabic interface, 6-language worker card | ✅ done (translations awaiting [native-speaker review](docs/translations.md)) |
+| Phone-first interface, Arabic interface, 6-language worker card | ✅ done (Arabic reviewed by an Emirati speaker; Urdu card understood by a Pakistani worker in testing) |
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
-| Field tests with farm owners and workers ([protocol](docs/field-testing.md)) | 🔄 12–13 Dec |
+| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; more visits ongoing |
+| Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
 | 2-minute demo video | ⏳ by 19 Dec |
 | One-week trial on a real farm: before/after litres and pump hours | ⏳ |

@@ -64,6 +64,12 @@
       <form id="form" novalidate>
         <section class="step">
           <h2><span class="num">1</span><span data-i18n="step1"></span></h2>
+          <div class="farm-bar">
+            <select id="farmSel" aria-label="Farm" hidden></select>
+            <button type="button" id="farmRename" class="btn ghost icon" hidden>✎</button>
+            <button type="button" id="farmDel" class="btn ghost icon" hidden>🗑</button>
+            <button type="button" id="farmAdd" class="btn ghost small"></button>
+          </div>
           <p class="hint" data-i18n="step1_hint"></p>
           <p id="areaOut" class="out muted" data-i18n="farm_none"></p>
         </section>
