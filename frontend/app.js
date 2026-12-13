@@ -459,7 +459,7 @@ $("timerReset").addEventListener("click", () => {
 });
 
 // ---------- Save / restore (this device only) ----------
-// Several farms (asked for by a tester who runs more than one): each keeps
+// Several farms (suggested by a farm owner in testing): each keeps
 // its own outline and answers. Stored as { farms: [{name, farm, fields}], cur }.
 const FIELDS = ["palms", "ec", "ecUnit", "bucketL", "seconds", "outlets", "curMin", "sessions", "valves", "startTime"];
 const FIELD_DEFAULTS = Object.fromEntries(FIELDS.map((f) => {

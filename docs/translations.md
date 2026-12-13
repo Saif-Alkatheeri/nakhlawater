@@ -11,7 +11,7 @@ The card text is kept deliberately short and mostly numbers (valve, clock time, 
 
 ## Arabic style
 
-The Arabic app is called **ماي النخل** ("the palms' water"). All of it is written in light **Emirati** Arabic, as Liwa owners speak, for example «كم نخلة عندك؟», «لين ينترس السطل» and «ليش مب أقل؟». The wording was corrected by an Emirati reviewer (11 Dec 2026). The rules:
+The Arabic app is called **ماي النخل** ("the palms' water"). All of it is written in light **Emirati** Arabic, as Liwa owners speak, for example «كم نخلة عندك؟», «لين ينترس السطل» and «ليش مب أقل؟». The wording was corrected with feedback from a local reviewer who knows farm terms (11 Dec 2026). The rules:
 
 - **Emirati words, not other dialects:** «كيف» not «شلون» (Kuwaiti); «ينترس» not «يتروس»; «طرّش» (send), «جذي» (like this), «درنفيس» (screwdriver), «مبلولة» (moist), «يرقد» (sleeps), «صاحب العزبة», «اليت» (fodder), «المليباري» (Malayalam).
 - **No "well" (بئر):** farms irrigate from storage tanks («الدرامات» / «التانكي»), and drilling wells without a permit is not allowed, so the app says «ماي الري» / «الماي اللي تسقي منه».

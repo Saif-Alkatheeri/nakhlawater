@@ -92,7 +92,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 |---|---|
 | Safe-water model with leaching, live ET0, map | ✅ done |
 | Bucket test, savings, worker schedule card, WhatsApp share | ✅ done |
-| Phone-first interface, Arabic interface, 6-language worker card | ✅ done (Arabic reviewed by an Emirati speaker; Urdu card understood by a Pakistani worker in testing) |
+| Phone-first interface, Arabic interface, 6-language worker card | ✅ done (Arabic wording corrected by a local reviewer; a Pakistani worker said he understood the Urdu card) |
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
 | Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; more visits ongoing |
