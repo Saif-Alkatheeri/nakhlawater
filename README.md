@@ -99,8 +99,12 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
 | [Demo video](https://youtu.be/LBtQ01GgtDM) | ✅ done |
-| One-week trial on a real farm: before/after litres and pump hours | ⏳ next |
-| Ground check of the satellite's weaker zones with the owner | ⏳ next |
+
+## Next steps
+
+- A one-week trial on a Liwa farm, measuring litres and pump hours before and after.
+- Walk the satellite's weaker zones with the owner to confirm what is there.
+- More farms and workers testing the card in their own language.
 
 ## Run it locally
 
