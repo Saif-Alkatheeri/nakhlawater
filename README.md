@@ -13,7 +13,7 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 *Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"*
 
-### 👉 [Try it live: saif-alkatheeri.github.io/nakhlawater](https://saif-alkatheeri.github.io/nakhlawater/)
+### 👉 [Try it live](https://saif-alkatheeri.github.io/nakhlawater/) · 🎬 [Demo video (3 min)](https://youtu.be/LBtQ01GgtDM) · 🧪 [Field test video](https://youtu.be/t-XQk-VLARg)
 
 <img src="docs/qr.png" width="140" alt="QR code linking to saif-alkatheeri.github.io/nakhlawater" /><br/>
 <sub>Scan on a phone. The page opens instantly; the free API server may need up to a minute to wake for the first calculation, and the page says so.</sub>
@@ -95,11 +95,12 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Phone-first interface, Arabic interface, 6-language worker card | ✅ done (Arabic wording corrected by a local reviewer; a Pakistani worker said he understood the Urdu card) |
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
-| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; more visits ongoing |
+| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec |
 | Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
-| 2-minute demo video | ⏳ by 19 Dec |
-| One-week trial on a real farm: before/after litres and pump hours | ⏳ |
+| [Demo video](https://youtu.be/LBtQ01GgtDM) | ✅ done |
+| One-week trial on a real farm: before/after litres and pump hours | ⏳ next |
+| Ground check of the satellite's weaker zones with the owner | ⏳ next |
 
 ## Run it locally
 
@@ -179,6 +180,10 @@ There are no accounts and no tracking. Farm data stays on the user's phone excep
 - IWMI, *Groundwater governance in Liwa oasis*: [PDF](https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf)
 
 > Results are estimates. They do not replace advice from ADAFSA extension services or an agronomist.
+
+## Feedback and contributions
+
+Farmers, agronomists and developers are welcome. [Open an issue](https://github.com/Saif-Alkatheeri/nakhlawater/issues) to report a wrong number, a confusing step or a translation fix (especially for the worker card languages), or send a pull request with the tests passing (`python -m pytest`).
 
 ## License
 
