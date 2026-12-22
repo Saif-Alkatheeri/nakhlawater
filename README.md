@@ -132,7 +132,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 
 - **11 Dec 2026:** a UAE date palm farm owner used the live app in Arabic on his own phone and got his schedule. His Pakistani worker saw the Urdu card and said he understood it.
 - **22 Dec 2026, follow-up by message:** "Yes, I sent the schedule to the worker and he followed it." At the places the satellite check flagged, he "saw a few palms weaker than the ones around them, but I don't know why." He says he will use it again (translated from Arabic).
-- **Worker card check, added 23 Dec 2026:** three people were each shown an example card in their own language. All three answered correctly when asked about it, and said they understood: a Pakistani farm worker (Urdu), and two members of the public, one Indian (Hindi) and one Bangladeshi (Bengali). The farm worker is from the same farm as the owner, but is not the worker from 11 December.
+- **Worker card check, added 23 Dec 2026:** three people were each shown an example card in their own language. We asked: "When does valve 2 start, and for how many minutes?" All three got both right, and said they understood: a Pakistani farm worker (Urdu), and two members of the public, one Indian (Hindi) and one Bangladeshi (Bengali). The farm worker is from the same farm as the owner, but is not the worker from 11 December.
 - **What this does not prove:** the card check was short, and only one of the three is a farm worker. The farm results are from one farm and the owner's own account. No litres were measured, and his farm was already in the safe range, so we do not claim he saved water. Details: [docs/testing-results.md](docs/testing-results.md).
 
 ## Feasibility: who runs it, who pays
@@ -159,7 +159,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Salt does not build up | Lab test of root-zone soil salinity before and after a season | Salinity rises more than on the normal valve |
 | Orange zones are worth a walk | Visit 10 orange and 10 other spots without knowing which is which | Weak palms are just as common in the other spots |
 
-None of these five has been fully tested yet. The furthest along is the worker card: 3 of 3 people answered correctly, but only one was a farm worker.
+None of these five has been fully tested yet. The furthest along is the worker card: 3 of 3 people got both the time and the minutes right, but only one was a farm worker.
 
 ## Next steps
 

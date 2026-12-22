@@ -79,13 +79,13 @@ We sent the owner three questions on WhatsApp, 11 days after the test. He agreed
 
 ## Worker card check, added 23 Dec 2026
 
-Saif showed three people an example worker card in their own language and asked them about it. Only the first is a farm worker. He works on the same farm as the owner in session 1, but is not the worker from that call.
+Saif showed three people an example worker card in their own language and asked: "When does valve 2 start, and for how many minutes?" All three got both right. Only the first is a farm worker. He works on the same farm as the owner in session 1, but is not the worker from that call.
 
 | Who | Card | What they said | Translation | Result |
 |---|---|---|---|---|
-| Farm worker, Pakistani | Urdu | «ايوا في معلوم» | "Yes, understood." | Answered correctly, said they understood |
-| Member of the public, Indian | Hindi | «يفهم كلام هذا» | "I understand this." | Answered correctly, said they understood |
-| Member of the public, Bangladeshi | Bengali | «معلوم» | "Understood." | Answered correctly, said they understood |
+| Farm worker, Pakistani | Urdu | «ايوا في معلوم» | "Yes, understood." | Start time and minutes both correct; said they understood |
+| Member of the public, Indian | Hindi | «يفهم كلام هذا» | "I understand this." | Start time and minutes both correct; said they understood |
+| Member of the public, Bangladeshi | Bengali | «معلوم» | "Understood." | Start time and minutes both correct; said they understood |
 
 **What it does not prove:**
 
