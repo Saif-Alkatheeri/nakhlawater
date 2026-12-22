@@ -5,7 +5,7 @@ The final submission was saved on 19 December 2026. Finalists may keep improving
 | Date | What changed | Why |
 |---|---|---|
 | 22 Dec | **Farm owner's follow-up.** He sent the card to his worker, who followed it, and he saw a few weaker palms at the places the satellite check flagged (his own account, nothing measured). | We did not know what happened after the 11 December test. |
-| 23 Dec | **Worker card shown to three people.** A Pakistani farm worker (Urdu) and two members of the public, Indian (Hindi) and Bangladeshi (Bengali), each answered correctly about an example card in their language and said they understood. | Our 11 December test only covered the Urdu card. |
+| 23 Dec | **Worker card shown to three people.** A Pakistani farm worker (Urdu) and two members of the public, Indian (Hindi) and Bangladeshi (Bengali), each gave the start time and minutes of valve 2 correctly from an example card in their language. | Our 11 December test only covered the Urdu card. |
 | 23 Dec | **The phone does the maths.** The result no longer needs our server: about 0.1 s instead of up to 29 s when the server was asleep. 1,008 test farms give identical answers on the phone and the server. | One sleeping free server could stop the whole app. |
 | 23 Dec | **Real weather for this week.** The phone asks the weather service directly. | We found our server was often refused and used a typical monthly average instead. |
 | 23 Dec | **One-valve trial card.** For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial. | The advice said "try one valve first" but the card cut every valve. |
