@@ -22,8 +22,8 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 </div>
 
-![NakhlaWater on a phone: farm with satellite zones, the "What to do this week" list, and the worker card in Urdu](docs/phone-flow.jpg)
-<sub>Screens from the 19 December version; the result page has since been reordered. Example inputs: 900 palms, irrigation water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
+![NakhlaWater on a phone: farm with satellite zones, the "too little, safe or too much" picture with this week's steps, and the worker card in Urdu](docs/phone-flow.jpg)
+<sub>The live app on 23 December, showing the built-in example (a real palm block with made-up numbers). Inputs: 900 palms, irrigation water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
 
 ## The problem
 
