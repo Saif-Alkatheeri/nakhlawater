@@ -176,6 +176,7 @@ const STRINGS = {
     warn_palm_density_high: "That is a lot of palms for this area. Please check the palm count or the farm outline.",
     warn_under_leaching: "Warning: current watering is below the safe minimum for this water's salt level.",
     footer: "Free and open source. Results are estimates; they do not replace advice from ADAFSA or an agronomist.",
+    judges_link: "For judges",
 
     intro: "3 steps: draw your farm → enter palms and water → get a safe schedule for your worker.",
     example_btn: "▶ Try an example farm",
@@ -385,6 +386,7 @@ const STRINGS = {
     warn_palm_density_high: "عدد النخل وايد على هالمساحة. تأكد من العدد أو من حدود المزرعة.",
     warn_under_leaching: "انتبه: الري الحين أقل من الحد الآمن لملوحة هالماي.",
     footer: "مجاني ومفتوح المصدر. النتايج تقديرية وما تغني عن نصيحة جهاز أبوظبي للزراعة والسلامة الغذائية أو مهندس زراعي.",
+    judges_link: "لجنة التحكيم (بالإنجليزي)",
 
     intro: "3 خطوات: ارسم مزرعتك ← اكتب عدد النخل والماي ← خذ جدول ري آمن للعامل.",
     example_btn: "▶ شوف مثال جاهز",

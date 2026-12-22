@@ -15,6 +15,8 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 ### 👉 [Try it live](https://saif-alkatheeri.github.io/nakhlawater/) · 🎬 [Demo video (3 min)](https://youtu.be/LBtQ01GgtDM) · 🧪 [Field test video](https://youtu.be/t-XQk-VLARg)
 
+### 🏅 Judges: [one page with proof, limits and next steps](https://saif-alkatheeri.github.io/nakhlawater/judges.html) · [full example in one tap](https://saif-alkatheeri.github.io/nakhlawater/?example)
+
 <img src="docs/qr.png" width="140" alt="QR code linking to saif-alkatheeri.github.io/nakhlawater" /><br/>
 <sub>Scan on a phone. The page opens instantly; the free API server may need up to a minute to wake for the first calculation, and the page says so.</sub>
 
@@ -47,7 +49,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ✅ **What to do this week** | plain steps at the top: "Set each valve to 8 min instead of 20 min", what that saves, a one-valve trial with a soil check before big cuts, which zones to inspect |
+| ✅ **What to do this week** | plain steps at the top: "Set each valve to 8 min instead of 20 min", what that saves, a one-valve trial with a soil check before big cuts (the worker card shows the same trial), which zones to inspect |
 | 🗺️ **Draw your farm** | tap the corners on the map, or **walk the farm and tap 📍 at each corner** (GPS, best of several fixes); works for farms planted after the newest photo |
 | 🖼️ **Honest map photos** | the detailed photo shows its date, and a **"This week"** switch shows the newest Sentinel-2 image; the app never zooms into an older photo just because it is sharper |
 | 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's exact location (Open-Meteo, no key) |
@@ -95,16 +97,62 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Phone-first interface, Arabic interface, 6-language worker card | ✅ done (Arabic wording corrected by a local reviewer; a Pakistani worker said he understood the Urdu card) |
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
-| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec |
+| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; owner follow-up 22 Dec |
 | Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
 | [Demo video](https://youtu.be/LBtQ01GgtDM) | ✅ done |
 
+## Improved since 19 December
+
+<!--CHANGELOG-->
+| Date | What changed | Why |
+|---|---|---|
+| 22 Dec | **Farm owner's follow-up.** He sent the card to his worker, who followed it, and he saw a few weaker palms at the places the satellite check flagged (his own account, nothing measured). | We did not know what happened after the 11 December test. |
+| 22 Dec | **Full self-review on a phone, English and Arabic.** Listed 20 problems, then fixed the biggest first. | We wanted to find them before a farmer does. |
+| 23 Dec | **One-valve trial card.** For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial. | The advice said "try one valve first" but the card cut every valve. |
+| 23 Dec | **Example farm in one tap.** A full result with made-up numbers, always labelled as an example; the map opens on palm farms. | Trying the app needed a farm to draw and numbers to type. |
+| 23 Dec | **"Too little / safe / too much" picture.** The first thing in the result, with a marker for the farm today. | The main idea was hidden at the bottom of the page. |
+| 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |
+<!--/CHANGELOG-->
+
+## What real users did
+
+- **11 Dec 2026:** a UAE date palm farm owner used the live app in Arabic on his own phone and got his schedule. His Pakistani worker saw the Urdu card and said he understood it.
+- **22 Dec 2026, follow-up by message:** "Yes, I sent the schedule to the worker and he followed it." At the places the satellite check flagged, he "saw a few palms weaker than the ones around them, but I don't know why." He says he will use it again (translated from Arabic).
+- **What this does not prove:** it is one farm and the owner's own account. No litres were measured, and his farm was already in the safe range, so we do not claim he saved water. Details: [docs/testing-results.md](docs/testing-results.md).
+
+## Feasibility: who runs it, who pays
+
+- **Running cost today: zero.** The page is on GitHub Pages, the satellite server is on a free plan, and the weather and satellite data are open. Open-Meteo's free service is for non-commercial use, up to 10,000 calls a day.
+- **On the farm:** a phone and a bucket. Nothing to install or buy.
+- **Who uses it:** the owner checks once a week; the worker follows the card.
+- **Who pays:** not the farmer. The real cost is people: farm visits and translation checks. It fits best with an organisation that already visits farms, such as an agricultural extension service. **No organisation has agreed to this yet.**
+
+## Scalability
+
+- **More farms:** nothing to install or deliver, and one farm's result does not depend on another's.
+- **More places:** weather and satellite data cover any location. The palm water numbers come from UAE studies, so other countries would need their own check.
+- **More languages:** a new worker card is about 11 short lines, plus a native speaker to check them.
+- **More crops:** each needs its own water-use and salt-tolerance numbers. Not done yet.
+
+## Testable claims
+
+| We claim | How to check | We are wrong if |
+|---|---|---|
+| An owner can get a schedule alone, in under 10 minutes | Hand a phone to an owner who has never seen it | They need help, or take longer |
+| A worker can follow the card | Ask for valve 2's start time and minutes | Fewer than 4 of 5 workers get both right |
+| The recommended minutes are enough | One-valve trial, soil checked 30 cm down | The soil is dry, or the palms look worse than on the normal valve |
+| Salt does not build up | Lab test of root-zone soil salinity before and after a season | Salinity rises more than on the normal valve |
+| Orange zones are worth a walk | Visit 10 orange and 10 other spots without knowing which is which | Weak palms are just as common in the other spots |
+
+None of these five has been fully tested yet.
+
 ## Next steps
 
-- A one-week trial on a Liwa farm, measuring litres and pump hours before and after.
-- Walk the satellite's weaker zones with the owner to confirm what is there.
-- More farms and workers testing the card in their own language.
+1. **One-valve trial** on one to three Liwa farms for two to four weeks, recording minutes, pump hours and soil moisture for the trial valve and a normal valve.
+2. **Card check** with at least five workers in their own language.
+3. **Method review** by a date palm or irrigation specialist.
+4. **Offer it to an extension service** with those results in hand.
 
 ## Run it locally
 
@@ -157,6 +205,7 @@ backend/app/
 backend/tests/     60 tests (no network calls)
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
+tests-js/          tests for the calculations that run on the phone
 docs/              method, field-testing protocol, translations
 ```
 

@@ -1,0 +1,12 @@
+# Improved since 19 December 2026
+
+The final submission was saved on 19 December 2026. Finalists may keep improving until demo day (25 December). Everything below is live, and the commit history shows the same dates.
+
+| Date | What changed | Why |
+|---|---|---|
+| 22 Dec | **Farm owner's follow-up.** He sent the card to his worker, who followed it, and he saw a few weaker palms at the places the satellite check flagged (his own account, nothing measured). | We did not know what happened after the 11 December test. |
+| 22 Dec | **Full self-review on a phone, English and Arabic.** Listed 20 problems, then fixed the biggest first. | We wanted to find them before a farmer does. |
+| 23 Dec | **One-valve trial card.** For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial. | The advice said "try one valve first" but the card cut every valve. |
+| 23 Dec | **Example farm in one tap.** A full result with made-up numbers, always labelled as an example; the map opens on palm farms. | Trying the app needed a farm to draw and numbers to type. |
+| 23 Dec | **"Too little / safe / too much" picture.** The first thing in the result, with a marker for the farm today. | The main idea was hidden at the bottom of the page. |
+| 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |

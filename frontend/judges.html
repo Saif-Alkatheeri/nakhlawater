@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="NakhlaWater for judges: the problem, the proof, what improved since 19 December, who runs it and what would prove us wrong." />
+  <title>NakhlaWater for judges</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌴</text></svg>" />
+  <style>
+    :root { --sand:#f6efe2; --ink:#2a2418; --ink-2:#655943; --palm:#2f6b3a; --water:#2368a0; --salt:#a8451f; --line:#dccfb5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--sand); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", "Noto Sans", "Noto Sans Arabic", sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 10px; text-wrap: balance; }
+    h2 { font-size: 1.3rem; margin: 44px 0 10px; padding-top: 14px; border-top: 2px solid var(--line); }
+    h3 { font-size: 1.02rem; margin: 20px 0 6px; }
+    p { margin: 0 0 12px; }
+    a { color: var(--palm); font-weight: 600; }
+    .lead { font-size: 1.12rem; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .btns a { padding: 11px 16px; border-radius: 10px; border: 1px solid var(--palm); text-decoration: none; background: #fff; }
+    .btns a.main { background: var(--palm); color: #fff; }
+    .zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 16px 0; }
+    .zones div { color: #fff; padding: 12px 8px; text-align: center; line-height: 1.35; font-size: .9rem; }
+    .zones strong { display: block; font-size: 1.05rem; }
+    .zones div:first-child { background: var(--salt); border-radius: 10px 0 0 10px; }
+    .zones div:nth-child(2) { background: var(--palm); }
+    .zones div:last-child { background: var(--water); border-radius: 0 10px 10px 0; }
+    blockquote { margin: 12px 0; padding: 10px 16px; background: #fff; border-inline-start: 4px solid var(--palm); border-radius: 8px; }
+    blockquote p { margin: 0; }
+    blockquote .ar { direction: rtl; text-align: right; font-size: 1.05rem; }
+    blockquote footer { font-size: .86rem; color: var(--ink-2); margin-top: 4px; }
+    .limit { background: #fff7e6; border: 1px solid #f0d9a8; border-radius: 10px; padding: 12px 16px; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 10px; font-size: .94rem; }
+    th, td { text-align: start; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+    th { font-size: .84rem; color: var(--ink-2); }
+    td.d { white-space: nowrap; }
+    img { max-width: 100%; border-radius: 12px; }
+    li { margin-bottom: 6px; }
+    @media (max-width: 560px) { h1 { font-size: 1.6rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>NakhlaWater finds the least water that is still safe for a Liwa date farm</h1>
+  <p class="lead">It then turns that into minutes per valve, on a card the farm worker can read in their own language. It is free and needs no hardware.</p>
+  <div class="btns">
+    <a class="main" href="./?example">Open a full example (one tap)</a>
+    <a href="https://youtu.be/LBtQ01GgtDM">Demo video, 3 min</a>
+    <a href="https://youtu.be/t-XQk-VLARg">Field test video</a>
+    <a href="https://github.com/Saif-Alkatheeri/nakhlawater">Code</a>
+  </div>
+
+  <h2>The problem, and who has it</h2>
+  <p>Date farm owners in Liwa, and the workers who open the valves every day, water by habit. Most have no water meter.</p>
+  <p>The usual advice is "use less water". In Liwa that can do harm, because the irrigation water is salty:</p>
+  <div class="zones" role="img" aria-label="Too little water: salt builds up. Safe. Too much: water wasted.">
+    <div><strong>Too little</strong>salt stays at the roots</div>
+    <div><strong>Safe</strong>palms drink, salt is washed down</div>
+    <div><strong>Too much</strong>groundwater is wasted</div>
+  </div>
+  <p>NakhlaWater shows each farm where it is on this line, and how to get to the middle.</p>
+
+  <h2>What has happened with real people</h2>
+  <p><strong>11 December 2026.</strong> A UAE date palm farm owner used the live app in Arabic on his own phone, on a recorded call. He drew his farm, ran the bucket test and got his schedule. His Pakistani farm worker saw the card in Urdu and said he understood it.</p>
+  <blockquote><p>"Everything is simple, everything is easy."</p><footer>Farm owner, 11 December (translated from Arabic)</footer></blockquote>
+  <p><strong>22 December 2026.</strong> We asked him by message what happened after the test. He agreed that we may share his answer.</p>
+  <blockquote><p class="ar" lang="ar">هيه طرشت الجدول للعامل ومشى عليه.</p><p>"Yes, I sent the schedule to the worker and he followed it."</p></blockquote>
+  <blockquote><p class="ar" lang="ar">ويوم مريت عالاماكن اللي طلعها التطبيق، شفت كم نخلة اضعف عن اللي حولها بس مادري شو السبب.</p><p>"And when I passed by the places the app showed, I saw a few palms weaker than the ones around them, but I don't know why."</p></blockquote>
+  <blockquote><p class="ar" lang="ar">بستخدمه مرة ثانية ان شاء الله، سهل علي اطرش الجدول للعامل واعرف وين اروح اشيك بنفسي.</p><p>"I'll use it again, God willing. It made it easy for me to send the schedule to the worker and to know where to go and check myself."</p></blockquote>
+  <details><summary>See the message (in Arabic, phone number removed)</summary><p><img src="img/owner-reply.jpg" alt="WhatsApp messages in Arabic: three questions to the farm owner, and his answers quoted above" width="760" height="936" loading="lazy" /></p></details>
+  <div class="limit">
+    <h3 style="margin-top:0">What this does not prove</h3>
+    <ul>
+      <li>It is one farm and one owner's own account. Nobody measured litres before and after.</li>
+      <li>His farm was already in the safe range (10 minutes per valve; the card said 9), so we do not claim that he saved water.</li>
+      <li>He saw weaker palms at the flagged places. We did not inspect them, and the cause is unknown.</li>
+    </ul>
+  </div>
+  <p><a href="https://github.com/Saif-Alkatheeri/nakhlawater/blob/main/docs/testing-results.md">Full test notes</a></p>
+
+  <h2 id="since">Improved since 19 December</h2>
+  <!--CHANGELOG-->
+<div class="scroll"><table>
+<tr><th>Date</th><th>What changed</th><th>Why</th></tr>
+<tr><td class="d">22 Dec</td><td><strong>Farm owner's follow-up.</strong> He sent the card to his worker, who followed it, and he saw a few weaker palms at the places the satellite check flagged (his own account, nothing measured).</td><td>We did not know what happened after the 11 December test.</td></tr>
+<tr><td class="d">22 Dec</td><td><strong>Full self-review on a phone, English and Arabic.</strong> Listed 20 problems, then fixed the biggest first.</td><td>We wanted to find them before a farmer does.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>One-valve trial card.</strong> For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial.</td><td>The advice said "try one valve first" but the card cut every valve.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>Example farm in one tap.</strong> A full result with made-up numbers, always labelled as an example; the map opens on palm farms.</td><td>Trying the app needed a farm to draw and numbers to type.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>"Too little / safe / too much" picture.</strong> The first thing in the result, with a marker for the farm today.</td><td>The main idea was hidden at the bottom of the page.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>Page for judges.</strong> Proof, limits, running costs, next steps and claims anyone can test.</td><td>This was missing from the README.</td></tr>
+</table></div>
+<!--/CHANGELOG-->
+
+  <h2>Why the numbers can be trusted</h2>
+  <p>A four-year UAE study (Al-Muaini et al., <em>Agricultural Water Management</em> 211, 2019) recommends the same recipe: follow the weather, then add 25% for washing salt and 25% for safety. It puts the saving at 25–50% of current practice. That is the study's result, not ours.</p>
+  <p>Every number in the app is a range with its source, and the <a href="https://github.com/Saif-Alkatheeri/nakhlawater/blob/main/docs/METHOD.md">method page</a> lists what it cannot tell you.</p>
+
+  <h2>How it runs, and who pays</h2>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>What it needs</th><th>Cost today</th></tr>
+    <tr><td>App page</td><td>GitHub Pages</td><td>Free</td></tr>
+    <tr><td>Weather</td><td>Open-Meteo (free for non-commercial use, up to 10,000 calls a day)</td><td>Free</td></tr>
+    <tr><td>Satellite check</td><td>Sentinel-2 open data, one small server</td><td>Free plan; it sleeps when idle</td></tr>
+    <tr><td>On the farm</td><td>A phone and a bucket</td><td>Nothing to buy</td></tr>
+  </table></div>
+  <p style="margin-top:12px"><strong>Who uses it:</strong> the owner checks once a week; the worker follows the card.</p>
+  <p><strong>Who pays:</strong> not the farmer. Running it costs almost nothing, so the real cost is people: visiting farms and checking translations. We think it fits best with an organisation that already visits farms, such as an agricultural extension service. <strong>No organisation has agreed to this yet.</strong> Finding one is the next step.</p>
+
+  <h2>Next steps in Al Dhafra</h2>
+  <ol>
+    <li><strong>One-valve trial</strong> on one to three Liwa farms for two to four weeks. Record minutes, pump hours and soil moisture for the trial valve and a normal valve.</li>
+    <li><strong>Card check</strong> with at least five workers: "When does valve 2 start, and for how many minutes?"</li>
+    <li><strong>Method review</strong> by a date palm or irrigation specialist.</li>
+    <li><strong>Offer it</strong> to an extension service with those results in hand.</li>
+  </ol>
+
+  <h2>Claims you can test</h2>
+  <div class="scroll"><table>
+    <tr><th>We claim</th><th>How to check</th><th>We are wrong if</th></tr>
+    <tr><td>An owner can get a schedule alone, in under 10 minutes</td><td>Hand a phone to an owner who has never seen it</td><td>They need help, or take longer</td></tr>
+    <tr><td>A worker can follow the card</td><td>Ask for valve 2's start time and minutes</td><td>Fewer than 4 of 5 workers get both right</td></tr>
+    <tr><td>The recommended minutes are enough</td><td>One-valve trial, soil checked 30 cm down</td><td>The soil is dry or the palms look worse than on the normal valve</td></tr>
+    <tr><td>Salt does not build up</td><td>Lab test of root-zone soil salinity before and after a season</td><td>Salinity rises more than on the normal valve</td></tr>
+    <tr><td>Orange zones are worth a walk</td><td>Visit 10 orange and 10 other spots without knowing which is which</td><td>Weak palms are just as common in the other spots</td></tr>
+  </table></div>
+  <p style="margin-top:12px">None of these five has been fully tested yet.</p>
+</main>
+</body>
+</html>
