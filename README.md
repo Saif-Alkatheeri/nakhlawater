@@ -23,7 +23,7 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 </div>
 
 ![NakhlaWater on a phone: farm with satellite zones, the "What to do this week" list, and the worker card in Urdu](docs/phone-flow.jpg)
-<sub>Example inputs: 900 palms, irrigation water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
+<sub>Screens from the 19 December version; the result page has since been reordered. Example inputs: 900 palms, irrigation water 4.5 dS/m, bucket test 10 L in 75 s with 2 drippers per palm, currently 20 min per valve every day.</sub>
 
 ## The problem
 
@@ -59,6 +59,7 @@ flowchart LR
 | 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
 | 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
 | 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
+| ✈️ **Opens without internet** | after the first visit the app opens and calculates offline for saved farms, and can be added to the home screen; the map and satellite check still need a connection |
 | 📱 **Works without our server** | the maths runs on the phone; a test runs 1,008 farms through the phone and the server and requires identical answers |
 | 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
 | 🌐 **Arabic interface** | full right-to-left Arabic interface, *ماي النخل*, in light Emirati wording that Liwa owners use day to day |
@@ -99,6 +100,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Phone-first interface, Arabic interface, 6-language worker card | ✅ done (Arabic wording corrected by a local reviewer; a Pakistani worker said he understood the Urdu card) |
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
+| Calculation on the phone, opens offline, one-valve trial card, palm size (since 19 December) | ✅ live |
 | Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; owner follow-up 22 Dec |
 | Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
@@ -120,6 +122,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | 23 Dec | **Corrected citations.** Each number now points to the right one of three 2019 papers, and the method page says we read their abstracts. | The README linked the wrong paper for the sap-flow numbers. |
 | 23 Dec | **Shorter, clearer result.** Order is now: where you stand, what to do, savings, worker card, satellite; the details are one tap away. The worker languages are six visible buttons, and a button jumps to the orange places on the map. | Savings and the worker card were buried under a long text. |
 | 23 Dec | **Errors and Arabic.** Errors appear in the step they are about. Arabic phones open in Arabic, the salinity unit is no longer cut off, and the map scale reads correctly. | A missing palm count showed its error at the bottom of the page. |
+| 23 Dec | **Opens without internet.** After the first visit the app opens and calculates offline for saved farms, and can be added to the home screen. The map and satellite check still need a connection. | Farms can have a weak signal, and the app could not start if one outside website was blocked. |
 | 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |
 <!--/CHANGELOG-->
 
@@ -215,6 +218,9 @@ backend/tests/     67 tests (no network calls), including phone = server
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
   model.js         the same calculations, running on the phone
+  sw.js            saves the app for offline use
+  judges.html      one page of proof, limits and next steps
+  vendor/leaflet/  Leaflet 1.9.4, unchanged (BSD-2-Clause)
 tests-js/          tests for the calculations that run on the phone
 docs/              method, field-testing protocol, translations
 ```

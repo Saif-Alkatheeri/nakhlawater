@@ -1163,3 +1163,14 @@ if (new URLSearchParams(location.search).has("example")) openExample();
 // Only the satellite check needs our (free, sleeping) server. Wake it quietly
 // while the user is still drawing.
 fetch(`${API_BASE}/health`).catch(() => {});
+
+// ---------- Without internet ----------
+const showOffline = () => { $("offlineNote").hidden = navigator.onLine; };
+window.addEventListener("online", showOffline);
+window.addEventListener("offline", showOffline);
+showOffline();
+// Save the app for offline use. Only on the published site, where every deploy
+// stamps a version (see sw.js); a local copy must never serve old files.
+if ("serviceWorker" in navigator && document.querySelector('script[src*="app.js?v="]')) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+}

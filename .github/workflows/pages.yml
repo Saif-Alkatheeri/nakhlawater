@@ -27,6 +27,7 @@ jobs:
       # Stamp our own scripts with the commit, so a phone never mixes a new page
       # with an old cached script.
       - run: sed -i -E "s/(src|href)=\"((i18n|model|app)\.js|style\.css)\"/\1=\"\2?v=${GITHUB_SHA::7}\"/" frontend/*.html
+      - run: sed -i "s/VERSION = \"dev\"/VERSION = \"${GITHUB_SHA::7}\"/" frontend/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

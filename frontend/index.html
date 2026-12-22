@@ -7,7 +7,12 @@
   <meta name="theme-color" content="#2f6b3a" />
   <title>NakhlaWater</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌴</text></svg>" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta property="og:title" content="NakhlaWater · ماي النخل" />
+  <meta property="og:description" content="The least water that is still safe for your date palms. Free, no hardware." />
+  <meta property="og:image" content="https://saif-alkatheeri.github.io/nakhlawater/icons/icon-512.png" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -59,6 +64,7 @@
     </div>
 
     <aside class="panel">
+      <p id="offlineNote" class="offline-note" role="status" data-i18n="offline_note" hidden></p>
       <p class="intro" data-i18n="intro"></p>
       <div id="exampleOffer" class="example-offer">
         <button type="button" id="exampleBtn" class="btn secondary" data-i18n="example_btn"></button>
@@ -145,7 +151,7 @@
     </aside>
   </main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="i18n.js"></script>
   <script src="model.js"></script>
   <script src="app.js"></script>

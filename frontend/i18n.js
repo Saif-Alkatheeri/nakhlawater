@@ -186,6 +186,7 @@ const STRINGS = {
     judges_link: "For judges",
 
     intro: "Draw your farm, answer a few questions, and get a safe schedule for your worker.",
+    offline_note: "No internet. The map and the satellite check need it, but you can still calculate for your saved farms.",
     example_btn: "▶ Try an example farm",
     example_hint: "No farm nearby? See a full result in one tap.",
     example_note: "This is an example: a real palm block in Liwa with made-up numbers. It is not a real farm's data.",
@@ -401,6 +402,7 @@ const STRINGS = {
     judges_link: "لجنة التحكيم (بالإنجليزي)",
 
     intro: "ارسم مزرعتك، جاوب على كم سؤال، وخذ جدول ري آمن للعامل.",
+    offline_note: "ما في إنترنت. الخريطة وفحص القمر الصناعي يحتاجونه، بس تقدر تحسب حق مزارعك المحفوظة.",
     example_btn: "▶ شوف مثال جاهز",
     example_hint: "مب في المزرعة الحين؟ شوف نتيجة كاملة بضغطة وحدة.",
     example_note: "هذا مثال: المكان مزرعة نخل في ليوا، بس الأرقام من عندنا، مب أرقام مزرعة حقيقية.",

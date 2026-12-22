@@ -20,6 +20,8 @@ The Arabic app is called **ماي النخل** ("the palms' water"). All of it i
 
 ## Review status
 
+The one-valve trial line on the worker card (`trial_note`) and the new interface texts were added on 23 December 2026 and have **not** been checked by a native speaker yet.
+
 The non-English texts are first drafts and **must be checked by a native speaker** before the card is given to real workers. A wrong irrigation instruction wastes water or harms palms.
 
 | Language | Interface | Worker card | Checked by | Date |
