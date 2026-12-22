@@ -77,6 +77,22 @@ We sent the owner three questions on WhatsApp, 11 days after the test. He agreed
 - His farm was already in the safe range (10 minutes per valve; the card said 9), so this is not evidence of water saved.
 - He saw "a few" weaker palms and does not know the cause. We did not compare with places the app did not flag.
 
+## Worker card check, added 23 Dec 2026
+
+Three people were each shown the worker card in their own language. Only the first is a farm worker.
+
+| Who | Card | What they said | Translation | Result |
+|---|---|---|---|---|
+| Farm worker, Pakistani | Urdu | «ايوا في معلوم» | "Yes, understood." | Said they understood |
+| Member of the public, Indian | Hindi | «يفهم كلام هذا» | "I understand this." | Said they understood |
+| Member of the public, Bangladeshi | Bengali | «معلوم» | "Understood." | Said they understood |
+
+**What it does not prove:**
+
+- Saying "understood" is not the same as reading the valve, time and minutes correctly.
+- Two of the three do not work on a farm.
+- It is not a translation review: nobody checked the wording line by line.
+
 ## Next
 
 - A measured trial on **one valve**: compare minutes, pump hours and soil moisture with a normal valve (see the one-week trial in [field-testing.md](field-testing.md)).

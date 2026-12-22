@@ -101,7 +101,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
 | Calculation on the phone, opens offline, one-valve trial card, palm size (since 19 December) | ✅ live |
-| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; owner follow-up 22 Dec |
+| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; owner follow-up 22 Dec; card shown to 3 people (1 farm worker) |
 | Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
 | [Demo video](https://youtu.be/LBtQ01GgtDM) | ✅ done |
@@ -113,6 +113,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 |---|---|---|
 | 22 Dec | **Farm owner's follow-up.** He sent the card to his worker, who followed it, and he saw a few weaker palms at the places the satellite check flagged (his own account, nothing measured). | We did not know what happened after the 11 December test. |
 | 22 Dec | **Full self-review on a phone, English and Arabic.** Listed 20 problems, then fixed the biggest first. | We wanted to find them before a farmer does. |
+| 23 Dec | **Worker card shown to three people.** A Pakistani farm worker (Urdu) and two members of the public, Indian (Hindi) and Bangladeshi (Bengali), each said they understood the card in their language. | Until now only the Urdu card had been shown to anyone. |
 | 23 Dec | **One-valve trial card.** For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial. | The advice said "try one valve first" but the card cut every valve. |
 | 23 Dec | **Example farm in one tap.** A full result with made-up numbers, always labelled as an example; the map opens on palm farms. | Trying the app needed a farm to draw and numbers to type. |
 | 23 Dec | **"Too little / safe / too much" picture.** The first thing in the result, with a marker for the farm today. | The main idea was hidden at the bottom of the page. |
@@ -130,7 +131,8 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 
 - **11 Dec 2026:** a UAE date palm farm owner used the live app in Arabic on his own phone and got his schedule. His Pakistani worker saw the Urdu card and said he understood it.
 - **22 Dec 2026, follow-up by message:** "Yes, I sent the schedule to the worker and he followed it." At the places the satellite check flagged, he "saw a few palms weaker than the ones around them, but I don't know why." He says he will use it again (translated from Arabic).
-- **What this does not prove:** it is one farm and the owner's own account. No litres were measured, and his farm was already in the safe range, so we do not claim he saved water. Details: [docs/testing-results.md](docs/testing-results.md).
+- **Worker card check, added 23 Dec 2026:** three people were each shown the card in their own language, and all three said they understood it: a Pakistani farm worker (Urdu), and two members of the public, one Indian (Hindi) and one Bangladeshi (Bengali). Only the first is a farm worker.
+- **What this does not prove:** saying "understood" is not the same as following the card correctly. The farm results are from one farm and the owner's own account. No litres were measured, and his farm was already in the safe range, so we do not claim he saved water. Details: [docs/testing-results.md](docs/testing-results.md).
 
 ## Feasibility: who runs it, who pays
 
