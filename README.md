@@ -18,7 +18,7 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 ### 🏅 Judges: [one page with proof, limits and next steps](https://saif-alkatheeri.github.io/nakhlawater/judges.html) · [full example in one tap](https://saif-alkatheeri.github.io/nakhlawater/?example)
 
 <img src="docs/qr.png" width="140" alt="QR code linking to saif-alkatheeri.github.io/nakhlawater" /><br/>
-<sub>Scan on a phone. The page opens instantly; the free API server may need up to a minute to wake for the first calculation, and the page says so.</sub>
+<sub>Scan on a phone. The result is calculated on the phone, so it appears at once. Only the satellite check uses our free server, which may need up to a minute to wake.</sub>
 
 </div>
 
@@ -52,12 +52,13 @@ flowchart LR
 | ✅ **What to do this week** | plain steps at the top: "Set each valve to 8 min instead of 20 min", what that saves, a one-valve trial with a soil check before big cuts (the worker card shows the same trial), which zones to inspect |
 | 🗺️ **Draw your farm** | tap the corners on the map, or **walk the farm and tap 📍 at each corner** (GPS, best of several fixes); works for farms planted after the newest photo |
 | 🖼️ **Honest map photos** | the detailed photo shows its date, and a **"This week"** switch shows the newest Sentinel-2 image; the app never zooms into an older photo just because it is sharper |
-| 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's exact location (Open-Meteo, no key) |
+| 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's location, fetched by the phone itself (Open-Meteo, no key). Without a connection it uses weather saved in the last 3 days, or typical weather for the month, and says so |
 | 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula; catches a ppm reading typed in the dS/m box |
 | 🛰️ **Satellite check** | the last 3 clear Sentinel-2 passes are combined per pixel (one dusty day can't fake a weak zone), edge pixels mixed with sand are skipped, and zones are flagged only relative to the same farm; one-month trend on the same pixels; never used for litres |
 | 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
 | 💰 **Shows the savings** | % water, m³ per week and **pump hours** saved, which is what owners actually pay for |
 | 👷 **Worker schedule card** | "Valve 2 · 06:08 · 8 min" in English, Arabic, Urdu, Hindi, Malayalam or Bengali, shareable on WhatsApp |
+| 📱 **Works without our server** | the maths runs on the phone; a test runs 1,008 farms through the phone and the server and requires identical answers |
 | 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
 | 🌐 **Arabic interface** | full right-to-left Arabic interface, *ماي النخل*, in light Emirati wording that Liwa owners use day to day |
 <details open>
@@ -112,6 +113,8 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | 23 Dec | **One-valve trial card.** For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial. | The advice said "try one valve first" but the card cut every valve. |
 | 23 Dec | **Example farm in one tap.** A full result with made-up numbers, always labelled as an example; the map opens on palm farms. | Trying the app needed a farm to draw and numbers to type. |
 | 23 Dec | **"Too little / safe / too much" picture.** The first thing in the result, with a marker for the farm today. | The main idea was hidden at the bottom of the page. |
+| 23 Dec | **The phone does the maths.** The result no longer needs our server: about 0.1 s instead of up to 29 s when the server was asleep. 1,008 test farms give identical answers on the phone and the server. | One sleeping free server could stop the whole app. |
+| 23 Dec | **Real weather for this week.** The phone asks the weather service directly. | We found our server was often refused and used a typical monthly average instead. |
 | 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |
 <!--/CHANGELOG-->
 
@@ -123,14 +126,14 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 
 ## Feasibility: who runs it, who pays
 
-- **Running cost today: zero.** The page is on GitHub Pages, the satellite server is on a free plan, and the weather and satellite data are open. Open-Meteo's free service is for non-commercial use, up to 10,000 calls a day.
+- **Running cost today: zero.** The page is on GitHub Pages, the satellite check is on a free server plan, and the weather and satellite data are open. Open-Meteo's free service is for non-commercial use, up to 10,000 calls a day.
 - **On the farm:** a phone and a bucket. Nothing to install or buy.
 - **Who uses it:** the owner checks once a week; the worker follows the card.
 - **Who pays:** not the farmer. The real cost is people: farm visits and translation checks. It fits best with an organisation that already visits farms, such as an agricultural extension service. **No organisation has agreed to this yet.**
 
 ## Scalability
 
-- **More farms:** nothing to install or deliver, and one farm's result does not depend on another's.
+- **More farms:** each phone does its own calculation, so more farms do not need a bigger server. Only the satellite check uses one.
 - **More places:** weather and satellite data cover any location. The palm water numbers come from UAE studies, so other countries would need their own check.
 - **More languages:** a new worker card is about 11 short lines, plus a native speaker to check them.
 - **More crops:** each needs its own water-use and salt-tolerance numbers. Not done yet.
@@ -163,7 +166,8 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 60 tests
+python -m pytest                       # 62 tests (needs Node.js for the phone/server comparison)
+node --test ../tests-js/*.test.mjs     # tests of the phone code
 python -m uvicorn app.main:app --port 8000
 ```
 
@@ -174,7 +178,7 @@ Open http://127.0.0.1:8000. The API serves the frontend too.
 | Endpoint | |
 |---|---|
 | `GET /health` | status |
-| `POST /analyze` | safe-water range, savings and schedule |
+| `POST /analyze` | safe-water range, savings and schedule (the app calculates this on the phone; the endpoint is for other programs and for testing) |
 | `POST /zones` | satellite check for a farm outline: `{"farm": <GeoJSON Polygon>}` |
 | `GET /latest-image?lat=&lon=` | newest clear Sentinel-2 scene near a point (for the "This week" background) |
 | `GET /week-tile/{z}/{x}/{y}.png?item=` | that scene as map tiles, colour-stretched for bright sand and passed through our server (works where tracker blockers stop the satellite service), cached |
@@ -202,9 +206,10 @@ backend/app/
   schedule.py      litres → minutes per valve, worker schedule
   ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     60 tests (no network calls)
+backend/tests/     62 tests (no network calls), including phone = server
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
+  model.js         the same calculations, running on the phone
 tests-js/          tests for the calculations that run on the phone
 docs/              method, field-testing protocol, translations
 ```
@@ -222,7 +227,7 @@ NakhlaWater **complements** smart meters: meters measure what a farm *uses*, whi
 
 ## Privacy
 
-There are no accounts and no tracking. Farm data stays on the user's phone except when it is sent to compute a result. See [SECURITY.md](SECURITY.md).
+There are no accounts and no tracking. The calculation runs on the phone. The farm outline is sent to our server only for the satellite check, and the weather service gets the position rounded to about 1 km. See [SECURITY.md](SECURITY.md).
 
 ## Key sources
 

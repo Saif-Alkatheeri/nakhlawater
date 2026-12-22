@@ -89,6 +89,8 @@
 <tr><td class="d">23 Dec</td><td><strong>One-valve trial card.</strong> For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial.</td><td>The advice said "try one valve first" but the card cut every valve.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Example farm in one tap.</strong> A full result with made-up numbers, always labelled as an example; the map opens on palm farms.</td><td>Trying the app needed a farm to draw and numbers to type.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>"Too little / safe / too much" picture.</strong> The first thing in the result, with a marker for the farm today.</td><td>The main idea was hidden at the bottom of the page.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>The phone does the maths.</strong> The result no longer needs our server: about 0.1 s instead of up to 29 s when the server was asleep. 1,008 test farms give identical answers on the phone and the server.</td><td>One sleeping free server could stop the whole app.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>Real weather for this week.</strong> The phone asks the weather service directly.</td><td>We found our server was often refused and used a typical monthly average instead.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Page for judges.</strong> Proof, limits, running costs, next steps and claims anyone can test.</td><td>This was missing from the README.</td></tr>
 </table></div>
 <!--/CHANGELOG-->
@@ -100,9 +102,9 @@
   <h2>How it runs, and who pays</h2>
   <div class="scroll"><table>
     <tr><th>Part</th><th>What it needs</th><th>Cost today</th></tr>
-    <tr><td>App page</td><td>GitHub Pages</td><td>Free</td></tr>
+    <tr><td>App and calculation</td><td>GitHub Pages; the maths runs on the phone</td><td>Free</td></tr>
     <tr><td>Weather</td><td>Open-Meteo (free for non-commercial use, up to 10,000 calls a day)</td><td>Free</td></tr>
-    <tr><td>Satellite check</td><td>Sentinel-2 open data, one small server</td><td>Free plan; it sleeps when idle</td></tr>
+    <tr><td>Satellite check</td><td>Sentinel-2 open data, one small server</td><td>Free plan. It sleeps when idle, but only this check waits for it</td></tr>
     <tr><td>On the farm</td><td>A phone and a bucket</td><td>Nothing to buy</td></tr>
   </table></div>
   <p style="margin-top:12px"><strong>Who uses it:</strong> the owner checks once a week; the worker follows the card.</p>

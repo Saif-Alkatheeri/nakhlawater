@@ -643,35 +643,69 @@ $("form").addEventListener("submit", async (ev) => {
     };
   }
 
+  // The same limits the server uses.
+  if (body.routine?.minutes_per_session > 600 || body.bucket?.outlets_per_palm > 50
+      || body.bucket?.outlets_per_palm < 1) return showError("err_invalid");
+
   const btn = $("calcBtn");
   btn.disabled = true;
   btn.textContent = t("calculating");
-  // Free hosting sleeps when idle: explain a slow first request instead of looking broken.
-  const wakeTimer = setTimeout(() => { btn.textContent = t("waking"); }, 4000);
   try {
-    const res = await fetchWithRetry(`${API_BASE}/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (res.status === 422) { showError("err_invalid"); return; }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    lastData = await res.json();
+    // Calculated here on the phone (model.js). Only the weather needs the
+    // internet, and without it we use typical weather and say so.
+    const at = polygonCentre(farmGeometry);
+    lastData = analyzeFarm(body, await getWeather(at.lat, at.lon));
     cardMode = "trial";
     renderResult(lastData);
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
     loadZones(farmGeometry);
   } catch (err) {
     console.error(err);
-    showError("err_server");
+    showError("err_invalid");
   } finally {
-    clearTimeout(wakeTimer);
     btn.disabled = false;
     btn.textContent = t("calc_btn");
   }
 });
 
-// Retry once on a network error or 502/503 (server still waking up).
+// ---------- This week's weather, straight from Open-Meteo ----------
+// Asked by the phone itself, not through our server: on the free host the
+// server often got no live weather (seen on 11 and 23 December), probably
+// because it shares its address with other apps and the service limits each one.
+// The position is rounded to about 1 km. Answers are kept on the phone, so a
+// weak connection can still use weather saved in the last 3 days.
+const WEATHER_KEY = "nakhlawater:weather";
+const WEATHER_FRESH_MS = 6 * 3600e3, WEATHER_MAX_MS = 3 * 24 * 3600e3, WEATHER_WAIT_MS = 8000;
+
+async function getWeather(lat, lon) {
+  const place = `${lat.toFixed(2)},${lon.toFixed(2)}`, today = uaeToday();
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(WEATHER_KEY) || "{}") || {}; } catch { /* start empty */ }
+  const hit = saved[place], age = hit ? Date.now() - hit.at : Infinity;
+  if (hit && hit.day === today && age >= 0 && age < WEATHER_FRESH_MS) return hit.weather;
+
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), WEATHER_WAIT_MS);
+  try {
+    const [la, lo] = place.split(",");
+    const q = new URLSearchParams({ latitude: la, longitude: lo, daily: "et0_fao_evapotranspiration", past_days: "7", forecast_days: "7", timezone: "Asia/Dubai" });
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`, { signal: stop.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const weather = parseOpenMeteo(await res.json(), today);
+    saved[place] = { at: Date.now(), day: today, weather };
+    // Keep the 20 newest places.
+    saved = Object.fromEntries(Object.entries(saved).sort((a, b) => b[1].at - a[1].at).slice(0, 20));
+    try { localStorage.setItem(WEATHER_KEY, JSON.stringify(saved)); } catch { /* storage full: fine */ }
+    return weather;
+  } catch {
+    if (hit && age >= 0 && age < WEATHER_MAX_MS) return { ...hit.weather, saved_on: hit.day };
+    return typicalWeather(today);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Retry on a network error or 502/503 (satellite server still waking up).
 async function fetchWithRetry(url, opts, tries = 3) {
   for (let i = 0; ; i++) {
     try {
@@ -695,6 +729,10 @@ async function loadZones(geometry) {
   zones = { status: "loading" };
   zonesFor = key;
   renderSat();
+  // The free satellite server sleeps when nobody uses it: say so if it is slow.
+  setTimeout(() => {
+    if (zonesFor === key && zones && zones.status === "loading") { zones = { status: "loading", slow: true }; renderSat(); }
+  }, 5000);
   try {
     const res = await fetchWithRetry(`${API_BASE}/zones`, {
       method: "POST",
@@ -736,7 +774,7 @@ function renderSat() {
   if (!box || !zones) return;
   box.replaceChildren(el("h3", null, `🛰️ ${t("sat_title")}`));
   const z = zones;
-  if (z.status === "loading") { box.append(el("p", "hint", t("sat_loading"))); return; }
+  if (z.status === "loading") { box.append(el("p", "hint", t(z.slow ? "sat_waking" : "sat_loading"))); return; }
   if (z.image) {
     const dates = z.image.dates || [z.image.date];
     box.append(el("p", "sat-img", dates.length > 1
@@ -880,6 +918,7 @@ function renderResult(data) {
   out.append(facts);
 
   out.append(el("span", `badge ${r.confidence}`, t("confidence", { level: t(`conf_${r.confidence}`) })));
+  if (w.saved_on) out.append(el("p", "warn", t("weather_saved", { date: fmtDate(w.saved_on) })));
   for (const wkey of data.warnings) out.append(el("p", "warn", t(`warn_${wkey}`)));
 
   const src = el("details", "sources");
@@ -1107,16 +1146,6 @@ function renderCard(data) {
 applyLang(restore());
 // A link straight to the example, for judges and demos: ?example
 if (new URLSearchParams(location.search).has("example")) openExample();
-// Wake the (free, sleeping) server while the user is still drawing, and say
-// so if it is slow, so the app never looks broken.
-(function wakeServer() {
-  const note = $("serverNote");
-  const shown = setTimeout(() => { note.textContent = t("waking_banner"); note.hidden = false; }, 2500);
-  const done = () => {
-    clearTimeout(shown);
-    if (!note.hidden) { note.textContent = t("server_ready"); note.classList.add("ok"); setTimeout(() => (note.hidden = true), 2500); }
-  };
-  const ping = (left) => fetch(`${API_BASE}/health`).then((r) => (r.ok ? done() : Promise.reject()))
-    .catch(() => (left > 0 ? setTimeout(() => ping(left - 1), 5000) : null));
-  ping(18);
-})();
+// Only the satellite check needs our (free, sleeping) server. Wake it quietly
+// while the user is still drawing.
+fetch(`${API_BASE}/health`).catch(() => {});

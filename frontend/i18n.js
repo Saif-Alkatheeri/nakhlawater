@@ -85,7 +85,6 @@ const STRINGS = {
     err_ec_high: "That salinity is higher than irrigation water in Liwa normally is. Please check the reading and the unit.",
     err_bucket: "Please check the bucket test: the bucket is up to 100 litres and the time up to 1 hour.",
     err_invalid: "Some values look wrong. Please check them and try again.",
-    err_server: "Could not reach the NakhlaWater server. Check your connection and try again.",
 
     act_title: "What to do this week",
     gauge_title: "Too little, safe or too much?",
@@ -173,6 +172,7 @@ const STRINGS = {
 
     warn_ec_estimated: "Salinity was estimated. Measure the water you irrigate with for a reliable answer.",
     warn_weather_fallback: "Live weather was unavailable; using typical weather for this month.",
+    weather_saved: "No connection to the weather service; using the weather saved on {date}.",
     warn_palm_density_high: "That is a lot of palms for this area. Please check the palm count or the farm outline.",
     warn_under_leaching: "Warning: current watering is below the safe minimum for this water's salt level.",
     footer: "Free and open source. Results are estimates; they do not replace advice from ADAFSA or an agronomist.",
@@ -184,9 +184,6 @@ const STRINGS = {
     example_note: "This is an example: a real palm block in Liwa with made-up numbers. It is not a real farm's data.",
     example_leave: "Use my own farm",
     farm_example: "Example farm",
-    waking_banner: "⏳ The free server sleeps when nobody is using it. Waking it up… this can take up to a minute. You can start drawing your farm.",
-    server_ready: "✓ Server ready.",
-    waking: "Waking up the server… this can take up to a minute.",
 
     unit_s: "s",
     unit_l: "L",
@@ -199,6 +196,7 @@ const STRINGS = {
 
     sat_title: "Satellite check",
     sat_loading: "Checking the latest satellite image…",
+    sat_waking: "The satellite server was asleep and is waking up. This can take up to a minute. Your water result is ready and does not depend on it.",
     sat_image: "Image: {date} · {cloud}% cloud · {age|day} old",
     sat_images: "Images: {from} – {to} · {n|img} without cloud combined · newest is {age|day} old",
     sat_older: "Older image: no clear one in the last 10 days.",
@@ -295,7 +293,6 @@ const STRINGS = {
     err_ec_high: "هالملوحة أعلى من أي ماي ري في ليوا. تأكد من القراءة والوحدة.",
     err_bucket: "تأكد من اختبار السطل: السطل لين 100 لتر والوقت لين ساعة.",
     err_invalid: "في أرقام شكلها غلط. تأكد منها وجرّب مرة ثانية.",
-    err_server: "ما قدرنا نوصل للسيرفر. تأكد من الإنترنت وجرّب مرة ثانية.",
 
     act_title: "شو تسوي هالأسبوع",
     gauge_title: "قليل، آمن، ولا وايد؟",
@@ -383,6 +380,7 @@ const STRINGS = {
 
     warn_ec_estimated: "الملوحة تقديرية. قيس الماي اللي تسقي فيه عشان نتيجة أدق.",
     warn_weather_fallback: "الطقس المباشر ما كان متوفر؛ حسبنا على الطقس المعتاد لهالشهر.",
+    weather_saved: "ما قدرنا نوصل لخدمة الطقس؛ حسبنا على الطقس المحفوظ من {date}.",
     warn_palm_density_high: "عدد النخل وايد على هالمساحة. تأكد من العدد أو من حدود المزرعة.",
     warn_under_leaching: "انتبه: الري الحين أقل من الحد الآمن لملوحة هالماي.",
     footer: "مجاني ومفتوح المصدر. النتايج تقديرية وما تغني عن نصيحة جهاز أبوظبي للزراعة والسلامة الغذائية أو مهندس زراعي.",
@@ -394,9 +392,6 @@ const STRINGS = {
     example_note: "هذا مثال: المكان مزرعة نخل في ليوا، بس الأرقام من عندنا، مب أرقام مزرعة حقيقية.",
     example_leave: "احسب حق مزرعتي",
     farm_example: "مزرعة مثال",
-    waking_banner: "⏳ السيرفر المجاني يرقد إذا محد استخدمه، وقاعدين نقوّمه… ممكن ياخذ لين دقيقة. تقدر تبدا ترسم مزرعتك.",
-    server_ready: "✓ السيرفر جاهز.",
-    waking: "قاعدين نقوّم السيرفر… ممكن ياخذ لين دقيقة.",
 
     unit_s: "ث",
     unit_l: "لتر",
@@ -409,6 +404,7 @@ const STRINGS = {
 
     sat_title: "فحص بالقمر الصناعي",
     sat_loading: "قاعدين نشيّك على آخر صورة من القمر الصناعي…",
+    sat_waking: "سيرفر القمر الصناعي كان راقد وقاعدين نقوّمه. ممكن ياخذ لين دقيقة. حساب الماي جاهز وما يعتمد عليه.",
     sat_image: "الصورة: {date} · غيوم {cloud}٪ · عمرها {age|day}",
     sat_images: "الصور: من {from} إلى {to} · دمجنا {n|img} بدون غيوم · أحدثها عمرها {age|day}",
     sat_older: "صورة أقدم: ما في صورة صافية في آخر 10 أيام.",

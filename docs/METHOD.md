@@ -1,7 +1,7 @@
 # NakhlaWater method
 
 This document explains every number NakhlaWater shows, where it comes from, and what it cannot tell you.
-All constants live in [`backend/app/constants.py`](../backend/app/constants.py), each with its source.
+All constants live in [`backend/app/constants.py`](../backend/app/constants.py), each with its source. The app runs the same model on the phone ([`frontend/model.js`](../frontend/model.js)); a test runs 1,008 farms through both and requires identical answers.
 
 ## 1. The question
 
@@ -16,7 +16,7 @@ All constants live in [`backend/app/constants.py`](../backend/app/constants.py),
 
 Palm water use was measured directly on UAE farms with sap-flow sensors: about **60–80 L/palm/day in winter** and about **180 L/palm/day in summer** (ICBA; Al-Muaini et al. 2019).
 
-To follow the weather week by week, we scale with the reference evapotranspiration (ET0, FAO-56 Penman-Monteith) for the farm's location, taken from Open-Meteo:
+To follow the weather week by week, we scale with the reference evapotranspiration (ET0, FAO-56 Penman-Monteith) for the farm's location, taken from Open-Meteo (the mean of the next 7 days). If the weather service cannot be reached, the app uses weather saved on the phone in the last 3 days, or typical Liwa weather for the month with **low** confidence, and says which:
 
 ```
 palm need (L/day) = k × ET0 (mm/day),   k = 17–24 L per mm
