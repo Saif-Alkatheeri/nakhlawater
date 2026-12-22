@@ -790,7 +790,9 @@ function renderResult(data) {
   out.replaceChildren();
   if (farms[curFarm].example) out.append(el("p", "example-tag", t("example_note")));
 
-  // Plain instructions first: what the owner should actually do.
+  out.append(renderGauge(data));
+
+  // Then plain instructions: what the owner should actually do.
   const act = el("section", "actions-box");
   act.id = "actBox";
   out.append(act);
@@ -900,6 +902,41 @@ function renderResult(data) {
 
   out.hidden = false;
   renderSat();
+}
+
+// The whole idea in one picture: too little leaves salt, too much wastes water.
+function renderGauge(data) {
+  const wk = data.result.per_palm_l_week, cur = data.current;
+  const box = el("section", "gauge-box");
+  box.append(el("h2", null, t("gauge_title")));
+  const g = el("div", "gauge");
+  if (cur) {
+    const pos = gaugePos(cur.l_per_palm_week, wk.low, wk.high);
+    const you = el("div", `g-you ${cur.status}`, t("gauge_you", { l: fmt(cur.l_per_palm_week) }));
+    // Keep the label inside the box near the edges; the pin stays exact.
+    you.style.insetInlineStart = `${pos}%`;
+    you.style.setProperty("--shift", `${pos}%`);
+    const pin = el("div", `g-pin ${cur.status}`);
+    pin.style.insetInlineStart = `${pos}%`;
+    g.append(you, pin);
+  }
+  const bar = el("div", "g-bar");
+  for (const [k, sub] of [
+    ["low", t("gauge_low_sub")],
+    ["ok", t("gauge_ok_sub", { lo: fmt(wk.low), hi: fmt(wk.high) })],
+    ["high", t("gauge_high_sub")],
+  ]) {
+    const z = el("div", `g-zone g-${k}`);
+    z.style.flexBasis = `${GAUGE[k]}%`;
+    z.append(el("strong", null, t(`gauge_${k}`)), el("span", null, sub));
+    bar.append(z);
+  }
+  g.append(bar);
+  box.append(g, el("p", "g-unit", t("gauge_unit")));
+  box.append(cur
+    ? el("p", `g-status ${cur.status}`, t(`status_${cur.status}`))
+    : el("p", "hint", t("gauge_need_you")));
+  return box;
 }
 
 // "What to do this week": 2-5 concrete steps built from the result.

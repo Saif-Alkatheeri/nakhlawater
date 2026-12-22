@@ -33,6 +33,19 @@ function trialSchedule(data) {
   return { ...data.schedule, slots, ends: start, trial: true };
 }
 
+// ---------- "Too little / safe / too much" picture ----------
+// Positions in % along the bar. The three zones get a fixed, readable width
+// (30 / 35 / 35) and the marker is placed proportionally INSIDE its zone, so
+// the marker is always in the zone that the status text names.
+const GAUGE = { low: 30, ok: 35, high: 35 };
+function gaugePos(current, lo, hi) {
+  if (current < lo) return Math.max(3, (GAUGE.low * current) / lo);
+  if (current <= hi) return GAUGE.low + (hi > lo ? (GAUGE.ok * (current - lo)) / (hi - lo) : GAUGE.ok / 2);
+  // Above the range: 1x..3x the safe maximum fills the last zone.
+  const over = Math.min(1, (current / hi - 1) / 2);
+  return Math.min(97, GAUGE.low + GAUGE.ok + 2 + (GAUGE.high - 2) * over);
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { TRIAL_CUT_PCT, isBigCut, clockAdd, trialSchedule };
+  module.exports = { TRIAL_CUT_PCT, isBigCut, clockAdd, trialSchedule, GAUGE, gaugePos };
 }
