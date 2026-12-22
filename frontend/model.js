@@ -8,7 +8,7 @@
 // Pure functions: no page, no network. Tests: node --test tests-js/*.test.mjs
 
 // ---------- Constants (sources: backend/app/constants.py) ----------
-const PALM_L_PER_MM = { low: 17, high: 24 };
+const PALM_L_PER_MM = { normal: { low: 17, high: 24 }, big: { low: 24, high: 38 } };
 const EC_DRAINAGE_MAX = 48;
 const ECE_NO_YIELD_LOSS = 5.3;
 const ECW_NO_LOSS = 3.5, ECW_10PCT_LOSS = 5.3, ECW_50PCT_LOSS = 10;
@@ -83,10 +83,11 @@ function salinityRisk(ecwHigh) {
     : ecwHigh <= ECW_50PCT_LOSS ? "high" : "severe";
   return { level, key: `salinity_${level}` };
 }
-function recommend(palmCount, et0, ecw, { fallback = false, et0Source = "" } = {}) {
+function recommend(palmCount, et0, ecw, { size = "normal", fallback = false, et0Source = "" } = {}) {
   const measured = ecw != null;
   const ec = measured ? { low: ecw, high: ecw } : DEFAULT_ECW;
-  const need = { low: PALM_L_PER_MM.low * et0, high: PALM_L_PER_MM.high * et0 };
+  const k = PALM_L_PER_MM[size];
+  const need = { low: k.low * et0, high: k.high * et0 };
   const denom = 5 * ECE_NO_YIELD_LOSS - ec.high;
   const lr = {
     low: Math.min(ec.low / EC_DRAINAGE_MAX, LR_MAX),
@@ -94,13 +95,14 @@ function recommend(palmCount, et0, ecw, { fallback = false, et0Source = "" } = {
   };
   const leached = { low: need.low / (1 - lr.low), high: need.high / (1 - lr.high) };
   const day = { low: leached.low * (1 + SAFETY.low), high: leached.high * (1 + SAFETY.high) };
-  const scaled = (k, n) => rng(day.low * k, day.high * k, n);
+  const scaled = (by, n) => rng(day.low * by, day.high * by, n);
   const sources = [
-    { item: "palm_need" }, { item: "et0", source: et0Source }, { item: "leaching" }, { item: "safety" },
+    { item: size === "big" ? "palm_need_big" : "palm_need" }, { item: "et0", source: et0Source }, { item: "leaching" }, { item: "safety" },
   ];
   if (!measured) sources.push({ item: "ecw" });
   return {
     palm_count: palmCount,
+    palm_size: size,
     et0_mm_day: pyRound(et0, 2),
     ecw: { ...rng(ec.low, ec.high), measured },
     leaching_fraction: rng(lr.low, lr.high, 3),
@@ -148,7 +150,7 @@ function analyzeFarm(body, weather) {
   const area = polygonAreaM2(body.farm), centre = polygonCentre(body.farm);
   const palms = body.palm_count, ha = area / 10000;
   const result = recommend(palms, weather.et0_mm_day, body.ec_w,
-    { fallback: weather.is_fallback, et0Source: weather.source });
+    { size: body.palm_size, fallback: weather.is_fallback, et0Source: weather.source });
   const warnings = [];
   if (ha > 0 && palms / ha > MAX_PALMS_PER_HA) warnings.push("palm_density_high");
   if (!result.ecw.measured) warnings.push("ec_estimated");

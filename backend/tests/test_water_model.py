@@ -78,3 +78,35 @@ def test_rejects_bad_input():
         recommend(0, 3.0, 2.0)
     with pytest.raises(ValueError):
         recommend(10, 3.0, -1)
+
+
+LIWA_YEAR = sum(C.LIWA_MONTHLY_ET0.values()) / 12 * 365
+
+
+def test_normal_palms_cover_the_research_station():
+    need = palm_need_l_per_day(1)
+    lo, hi = need.low * LIWA_YEAR, need.high * LIWA_YEAR
+    assert lo < 43_100 < hi and lo < 50_000 < hi       # Khalas, Lulu (AWM 222)
+    assert hi == pytest.approx(57_300, rel=0.07)       # Shahlah: just above, see METHOD
+
+
+def test_big_palms_are_centred_on_the_commercial_farm_median():
+    need = palm_need_l_per_day(1, "big")
+    mid = (need.low + need.high) / 2 * LIWA_YEAR
+    assert mid == pytest.approx(70_000, rel=0.02)      # 10 commercial farms (AWM 223)
+    assert need.low == palm_need_l_per_day(1).high     # no gap after "normal"
+
+
+def test_big_palms_never_get_less_water():
+    for ec in (None, 2, 5, 9):
+        normal, big = recommend(10, 4.0, ec), recommend(10, 4.0, ec, palm_size="big")
+        assert big["per_palm_l_week"]["low"] > normal["per_palm_l_week"]["low"]
+        assert big["per_palm_l_week"]["high"] > normal["per_palm_l_week"]["high"]
+        assert big["leaching_fraction"] == normal["leaching_fraction"]
+    assert recommend(10, 4.0, 4)["palm_size"] == "normal"
+
+
+def test_big_palms_stay_near_one_point_five_x_etc():
+    r = recommend(1, 5.0, 4.0, palm_size="big")
+    need_mid = sum(r["breakdown_l_day"]["palm_need"].values()) / 2
+    assert 1.2 <= sum(r["per_palm_l_day"].values()) / 2 / need_mid <= 1.7

@@ -206,3 +206,8 @@ def test_week_tile_upstream_error_is_502(monkeypatch):
 )
 def test_week_tile_rejects_bad_requests(path):
     assert TestClient(main.app).get(path).status_code == 422
+
+
+def test_analyze_rejects_unknown_palm_size():
+    r = TestClient(main.app).post("/analyze", json={"farm": SQUARE, "palm_count": 10, "palm_size": "huge"})
+    assert r.status_code == 422

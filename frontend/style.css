@@ -133,6 +133,7 @@ input[type=time] {
 input[type=time]::-webkit-date-and-time-value { text-align: start; margin: 0; }
 input[type=time]::-webkit-datetime-edit { padding: 0; }
 
+.size-field { display: block; margin: 10px 0 6px; }
 .timer { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .timer-out { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 92px; color: var(--water); }
 .timer .btn { min-height: 46px; }

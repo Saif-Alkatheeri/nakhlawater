@@ -462,7 +462,7 @@ $("timerReset").addEventListener("click", () => {
 // ---------- Save / restore (this device only) ----------
 // Several farms (suggested by a farm owner in testing): each keeps
 // its own outline and answers. Stored as { farms: [{name, farm, fields}], cur }.
-const FIELDS = ["palms", "ec", "ecUnit", "bucketL", "seconds", "outlets", "curMin", "sessions", "valves", "startTime"];
+const FIELDS = ["palms", "palmSize", "ec", "ecUnit", "bucketL", "seconds", "outlets", "curMin", "sessions", "valves", "startTime"];
 const FIELD_DEFAULTS = Object.fromEntries(FIELDS.map((f) => {
   const e = $(f);
   return [f, e.tagName === "SELECT" ? e.options[0].value : e.defaultValue];
@@ -473,7 +473,7 @@ const EXAMPLE = {
   farm: { type: "Polygon", coordinates: [[
     [53.7778, 23.1186], [53.7796, 23.1186], [53.7796, 23.1202], [53.7778, 23.1202], [53.7778, 23.1186],
   ]] },
-  fields: { palms: "400", ec: "4.5", ecUnit: "ds", bucketL: "10", seconds: "75", outlets: "2", curMin: "20", sessions: "7", valves: "4", startTime: "06:00" },
+  fields: { palms: "400", palmSize: "normal", ec: "4.5", ecUnit: "ds", bucketL: "10", seconds: "75", outlets: "2", curMin: "20", sessions: "7", valves: "4", startTime: "06:00" },
 };
 let farms = [{ name: "", farm: null, fields: {} }];
 let curFarm = 0;
@@ -629,7 +629,7 @@ $("form").addEventListener("submit", async (ev) => {
     if (ec_w > 30) return showError($("ecUnit").value === "ds" && ecRaw >= 100 ? "err_ec_unit" : "err_ec_high");
   }
 
-  const body = { farm: farmGeometry, palm_count: palms, ec_w };
+  const body = { farm: farmGeometry, palm_count: palms, palm_size: $("palmSize").value, ec_w };
   const secs = num("seconds"), bucketL = num("bucketL");
   if (secs > 0 && bucketL > 0) {
     if (bucketL > 100 || secs > 3600) return showError("err_bucket");
@@ -914,6 +914,7 @@ function renderResult(data) {
   facts.append(el("li", null, r.ecw.measured
     ? t("ec_line_measured", { ec: r.ecw.low.toFixed(1) })
     : t("ec_line_default", { lo: r.ecw.low, hi: r.ecw.high })));
+  facts.append(el("li", null, t(`size_line_${r.palm_size}`)));
   if (data.schedule) facts.append(el("li", null, t("flow_line", { lpm: data.schedule.palm_lpm.toFixed(1) })));
   out.append(facts);
 

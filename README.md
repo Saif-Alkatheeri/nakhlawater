@@ -53,6 +53,7 @@ flowchart LR
 | 🗺️ **Draw your farm** | tap the corners on the map, or **walk the farm and tap 📍 at each corner** (GPS, best of several fixes); works for farms planted after the newest photo |
 | 🖼️ **Honest map photos** | the detailed photo shows its date, and a **"This week"** switch shows the newest Sentinel-2 image; the app never zooms into an older photo just because it is sharper |
 | 🌡️ **This week's weather** | FAO-56 reference evapotranspiration for the farm's location, fetched by the phone itself (Open-Meteo, no key). Without a connection it uses weather saved in the last 3 days, or typical weather for the month, and says so |
+| 🌴 **Normal or big palms** | big, full palms can drink about twice as much as research-station palms, so the app asks |
 | 🧂 **Salinity-aware** | leaching requirement from the FAO date palm salt-tolerance table and the FAO-29 formula; catches a ppm reading typed in the dS/m box |
 | 🛰️ **Satellite check** | the last 3 clear Sentinel-2 passes are combined per pixel (one dusty day can't fake a weak zone), edge pixels mixed with sand are skipped, and zones are flagged only relative to the same farm; one-month trend on the same pixels; never used for litres |
 | 🪣 **No meter needed** | a 1-minute bucket test with a built-in stopwatch turns litres into minutes |
@@ -83,7 +84,7 @@ safe water / palm / day = (k × ET0) / (1 − LR) × (1 + safety)
 
 | Part | Value | Source |
 |---|---|---|
-| `k × ET0`: palm need | k = 17–24 L per mm ET0, calibrated to UAE sap-flow measurements (60–80 L/day winter, ~180 L/day summer) | ICBA; Al-Muaini et al. 2019 |
+| `k × ET0`: palm need | k = 17–24 L per mm ET0 for normal palms (UAE sap-flow: 60–80 L/day winter, ~180 L/day summer); 24–38 for big, full palms (median 70,000 L/year on 10 commercial farms) | ICBA study 2022; Al-Muaini et al. 2019 |
 | `LR`: salt washing | FAO date palm table (7% at ECw 3.5 dS/m) up to the FAO-29 formula with ECe = 5.3 dS/m | FAO Y4360E Table 39; FAO I&D Paper 29 |
 | Safety margin | 10–25% | ICBA date palm guideline |
 
@@ -115,6 +116,8 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | 23 Dec | **"Too little / safe / too much" picture.** The first thing in the result, with a marker for the farm today. | The main idea was hidden at the bottom of the page. |
 | 23 Dec | **The phone does the maths.** The result no longer needs our server: about 0.1 s instead of up to 29 s when the server was asleep. 1,008 test farms give identical answers on the phone and the server. | One sleeping free server could stop the whole app. |
 | 23 Dec | **Real weather for this week.** The phone asks the weather service directly. | We found our server was often refused and used a typical monthly average instead. |
+| 23 Dec | **Palm size question.** Big, full palms now get a higher range, based on 10 commercial Abu Dhabi farms (Al-Muaini et al. 2019). | Those palms drink about twice as much as research-station palms, so the old range could have been too low for them. |
+| 23 Dec | **Corrected citations.** Each number now points to the right one of three 2019 papers, and the method page says we read their abstracts. | The README linked the wrong paper for the sap-flow numbers. |
 | 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |
 <!--/CHANGELOG-->
 
@@ -166,7 +169,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                       # 62 tests (needs Node.js for the phone/server comparison)
+python -m pytest                       # 67 tests (needs Node.js for the phone/server comparison)
 node --test ../tests-js/*.test.mjs     # tests of the phone code
 python -m uvicorn app.main:app --port 8000
 ```
@@ -206,7 +209,7 @@ backend/app/
   schedule.py      litres → minutes per valve, worker schedule
   ndvi.py          Sentinel-2 NDVI zones relative to the farm's own median
   main.py          FastAPI app
-backend/tests/     62 tests (no network calls), including phone = server
+backend/tests/     67 tests (no network calls), including phone = server
 render.yaml        one-click free deployment (API + frontend)
 frontend/          Leaflet map, phone-first UI, i18n (EN/AR + 6 card languages)
   model.js         the same calculations, running on the phone
@@ -233,7 +236,7 @@ There are no accounts and no tracking. The calculation runs on the phone. The fa
 
 - ICBA, *Date palm guideline*: [PDF](https://iiqp.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf)
 - FAO, *Date Palm Cultivation*, salt tolerance (Table 39): [link](https://www.fao.org/3/Y4360E/y4360e0a.htm)
-- Al-Muaini et al. 2019, water use on UAE farms: [link](https://www.sciencedirect.com/science/article/abs/pii/S0378377419305438)
+- Al-Muaini et al. 2019, *Agricultural Water Management*: [vol. 211](https://doi.org/10.1016/j.agwat.2018.09.042) (four-year irrigation study), [vol. 222](https://doi.org/10.1016/j.agwat.2019.05.022) (three cultivars), [vol. 223](https://doi.org/10.1016/j.agwat.2019.105702) (10 commercial farms)
 - ICBA sap-flow study (~3× overuse): [The National, 2022](https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms)
 - IWMI, *Groundwater governance in Liwa oasis*: [PDF](https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf)
 

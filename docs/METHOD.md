@@ -14,7 +14,7 @@ All constants live in [`backend/app/constants.py`](../backend/app/constants.py),
 
 ## 2. Palm water need
 
-Palm water use was measured directly on UAE farms with sap-flow sensors: about **60–80 L/palm/day in winter** and about **180 L/palm/day in summer** (ICBA; Al-Muaini et al. 2019).
+Palm water use has been measured in the UAE with sap-flow sensors: about **60–80 L/palm/day in winter** and about **180 L/palm/day in summer** (ICBA study, reported by The National, 2022). A separate four-year study measured up to **190 L/day** in mid-summer for Lulu palms on 5 dS/m water (Al-Muaini et al. 2019a).
 
 To follow the weather week by week, we scale with the reference evapotranspiration (ET0, FAO-56 Penman-Monteith) for the farm's location, taken from Open-Meteo (the mean of the next 7 days). If the weather service cannot be reached, the app uses weather saved on the phone in the last 3 days, or typical Liwa weather for the month with **low** confidence, and says which:
 
@@ -29,7 +29,23 @@ palm need (L/day) = k × ET0 (mm/day),   k = 17–24 L per mm
 | Winter (Dec–Jan) | 3.0–3.5 mm/day | 51–60 L | 72–84 L | 60–80 L |
 | Summer (Jun–Jul) | 9.0–9.5 mm/day | 153–162 L | 216–228 L | ~180 L |
 
-This is a **mature palm**. Young palms need less; that is not modelled yet.
+### Normal and big palms
+
+Water use follows how much light the crown catches, so big, full palms drink more. The app asks which kind the farm has.
+
+| | k (L per mm) | Per year in typical Liwa weather | Measured |
+|---|---|---|---|
+| **Normal** | 17–24 | about 38,000–54,000 L | 43,100 L (Khalas), 50,000 L (Lulu), 57,300 L (Shahlah), on 5 dS/m water at a research station (Al-Muaini et al. 2019b) |
+| **Big and full** | 24–38 | about 54,000–85,000 L | median **70,000 L** on 10 commercial farms in Abu Dhabi (Al-Muaini et al. 2019c) |
+
+- Typical Liwa weather here is the app's monthly table (mean ET0 6.15 mm/day, 2,245 mm a year). 70,000 L / 2,245 mm = 31 L per mm, the middle of the "big" range.
+- The **width** of the "big" range is our choice, not the paper's: it starts where "normal" ends and is the same distance above 31 as below it.
+- About 10% of palms on those commercial farms used **more than 100,000 L**. The "big" range does not cover them.
+- We read the abstracts of these three papers, not the full texts.
+
+**Before 23 December 2026 the app had only the "normal" range**, so it could have advised too little water for a farm with big palms.
+
+This is for **mature palms**. Young palms need less; that is not modelled yet.
 
 ## 3. Leaching (salt washing)
 
@@ -64,7 +80,7 @@ low  = (k_low  × ET0) / (1 − LR_low)  × 1.10
 high = (k_high × ET0) / (1 − LR_high) × 1.25
 ```
 
-**Cross-check:** EAD-funded research recommends about 1.5 × crop need, including leaching. The middle of our range typically falls at 1.3–1.5 × need. A test checks that it stays within 1.2–1.7×.
+**Cross-check:** all three Al-Muaini et al. papers recommend 1.5 × crop need (25% for safety and 25% for leaching). The first puts the saving at 25–50% of current practice; that is their result, not ours. The middle of our range typically falls at 1.3–1.5 × need. A test checks that it stays within 1.2–1.7×.
 
 ### Worked example
 
@@ -127,6 +143,7 @@ NDVI is **never converted into litres**: 10 m pixels mix palm canopy with sand. 
 ## 9. Limitations
 
 - Research values come mostly from 2016–2022 studies and vary between farms. That is why results are ranges.
+- Very large palms (over about 85,000 L a year) may need more than the app says. The one-valve trial and soil check are there to catch this.
 - Mature palms only. Soil type, intercrops and young offshoots are not modelled yet.
 - The water-salinity default is a wide regional estimate. **Measure your own well.**
 - Leaching assumes the drainage below the root zone is adequate. Waterlogged or crusted soils need expert advice.
@@ -137,7 +154,9 @@ NDVI is **never converted into litres**: 10 m pixels mix palm canopy with sand. 
 - ICBA, *Date palm guideline*: https://iiqp.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf
 - FAO, *Date Palm Cultivation*, Ch. VI, Tables 38–39: https://www.fao.org/3/Y4360E/y4360e0a.htm
 - Ayers & Westcot, *Water quality for agriculture*, FAO Irrigation & Drainage Paper 29
-- Al-Muaini et al. 2019, *Agricultural Water Management*: https://www.sciencedirect.com/science/article/abs/pii/S0378377419305438
+- Al-Muaini et al. 2019a, *Irrigation management with saline groundwater of a date palm cultivar in the hyper-arid UAE*, Agricultural Water Management 211, 123–131: https://doi.org/10.1016/j.agwat.2018.09.042
+- Al-Muaini et al. 2019b, *Water requirements for irrigation with saline groundwater of three date-palm cultivars*, Agricultural Water Management 222, 213–220: https://doi.org/10.1016/j.agwat.2019.05.022
+- Al-Muaini et al. 2019c, *Water use and irrigation requirements for date palms on commercial farms in the hyper-arid UAE*, Agricultural Water Management 223, 105702: https://doi.org/10.1016/j.agwat.2019.105702
 - ICBA sap-flow study, The National, 2022: https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms
 - IWMI, *Groundwater governance in Liwa oasis*, 2017: https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf
 - Open-Meteo, FAO-56 reference evapotranspiration: https://open-meteo.com/

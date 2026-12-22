@@ -52,6 +52,10 @@ const STRINGS = {
 
     step2: "Number of palms",
     palms_ph: "e.g. 120",
+    palm_size: "How big are they?",
+    size_normal: "Normal",
+    size_big: "Big and full",
+    size_hint: "\"Big and full\": the crowns almost touch and shade most of the ground at midday. Big palms drink more. Not sure? Choose big, it is safer for the palms. Young palms need less; this app is for grown palms.",
 
     step3: "Irrigation water salinity",
     step3_hint: "The water you irrigate the palms with (from your tanks). Enter it from an ADAFSA water test or an EC meter. Leave it empty if you don't know; we will use a regional estimate.",
@@ -150,6 +154,8 @@ const STRINGS = {
     weather_past: " (last week: {past} mm/day)",
     ec_line_measured: "Water salinity used: {ec} dS/m (your measurement)",
     ec_line_default: "Water salinity used: {lo}–{hi} dS/m (regional estimate, not measured)",
+    size_line_normal: "Palm size used: normal",
+    size_line_big: "Palm size used: big and full",
     flow_line: "Measured flow: {lpm} L/min per palm",
     confidence: "Confidence: {level}",
     conf_low: "low",
@@ -157,7 +163,8 @@ const STRINGS = {
     conf_high: "high",
     sources: "Sources and method",
 
-    src_palm_need: "Palm need: 17–24 L per mm of ET0, calibrated to sap-flow measurements on UAE farms (ICBA; Al-Muaini et al. 2019)",
+    src_palm_need: "Palm need: 17–24 L per mm of ET0, calibrated to sap-flow measurements in the UAE (ICBA 2022; checked against Al-Muaini et al. 2019)",
+    src_palm_need_big: "Palm need, big palms: 24–38 L per mm of ET0, centred on the median of 10 commercial farms in Abu Dhabi, 70,000 L per palm per year (Al-Muaini et al. 2019)",
     src_et0_live: "Weather: this week's FAO-56 reference evaporation (ET0) at your farm, from Open-Meteo",
     src_et0_fallback: "Weather: typical Liwa ET0 for this month (live weather was unavailable)",
     src_leaching: "Salt washing: FAO date palm salt-tolerance table (Table 39) and the FAO-29 leaching formula",
@@ -260,6 +267,10 @@ const STRINGS = {
 
     step2: "كم نخلة عندك؟",
     palms_ph: "مثلاً 120",
+    palm_size: "كيف حجم النخل؟",
+    size_normal: "عادي",
+    size_big: "كبير ومليان",
+    size_hint: "«كبير ومليان»: السعف قريب من بعضه والظل مغطي أغلب الأرض الظهر. النخل الكبير يشرب أكثر. مب متأكد؟ اختار «كبير»، أأمن للنخل. النخل الصغير يبا أقل، وهالتطبيق حق النخل الكبير في العمر.",
 
     step3: "ملوحة ماي الري",
     step3_hint: "الماي اللي تسقي منه النخل (من الدرامات أو التانكي). إذا فحصته عند جهاز أبوظبي للزراعة والسلامة الغذائية أو بجهاز EC، اكتب الرقم. إذا ما تعرفه خلّه فاضي، وبنحط تقدير للمنطقة.",
@@ -358,6 +369,8 @@ const STRINGS = {
     weather_past: " (الأسبوع اللي طاف: {past} مم في اليوم)",
     ec_line_measured: "الملوحة اللي حسبنا عليها: {ec} ديسيسيمنز/م (قياسك)",
     ec_line_default: "الملوحة اللي حسبنا عليها: {lo} إلى {hi} ديسيسيمنز/م (تقدير للمنطقة، مب مقاسة)",
+    size_line_normal: "حجم النخل اللي حسبنا عليه: عادي",
+    size_line_big: "حجم النخل اللي حسبنا عليه: كبير ومليان",
     flow_line: "الماي اللي قسته: {lpm} لتر في الدقيقة لكل نخلة",
     confidence: "مستوى الثقة: {level}",
     conf_low: "قليل",
@@ -365,7 +378,8 @@ const STRINGS = {
     conf_high: "عالي",
     sources: "المصادر وطريقة الحساب",
 
-    src_palm_need: "حاجة النخلة: 17 إلى 24 لتر لكل مم من ET0، معايرة على قياسات تدفق العصارة في مزارع الإمارات (إيكبا؛ المعيني وآخرون 2019)",
+    src_palm_need: "حاجة النخلة: 17 إلى 24 لتر لكل مم من ET0، معايرة على قياسات تدفق العصارة في الإمارات (إيكبا 2022، ومراجعة على المعيني وآخرين 2019)",
+    src_palm_need_big: "حاجة النخلة الكبيرة: 24 إلى 38 لتر لكل مم من ET0، على أساس وسط 10 مزارع تجارية في أبوظبي، 70,000 لتر لكل نخلة في السنة (المعيني وآخرون 2019)",
     src_et0_live: "الطقس: التبخر المرجعي (ET0، طريقة الفاو 56) عند مزرعتك هالأسبوع، من Open-Meteo",
     src_et0_fallback: "الطقس: التبخر المعتاد في ليوا لهالشهر (الطقس المباشر ما كان متوفر)",
     src_leaching: "غسيل الملح: جدول تحمّل نخيل التمر للملوحة من الفاو (الجدول 39) ومعادلة الغسيل في نشرة الفاو 29",

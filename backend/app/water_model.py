@@ -28,11 +28,12 @@ class Range:
         return {"low": round(self.low, ndigits), "high": round(self.high, ndigits)}
 
 
-def palm_need_l_per_day(et0_mm_day: float) -> Range:
-    """Water a mature palm transpires per day at this ET0 (ICBA sap-flow calibrated)."""
+def palm_need_l_per_day(et0_mm_day: float, palm_size: str = "normal") -> Range:
+    """Water a mature palm transpires per day at this ET0 (calibrated to UAE measurements)."""
     if et0_mm_day < 0:
         raise ValueError("ET0 cannot be negative")
-    return Range(C.PALM_L_PER_MM_ET0_LOW * et0_mm_day, C.PALM_L_PER_MM_ET0_HIGH * et0_mm_day)
+    k_low, k_high = C.PALM_L_PER_MM_ET0[palm_size]
+    return Range(k_low * et0_mm_day, k_high * et0_mm_day)
 
 
 def _lr_fao_table(ecw: float) -> float:
@@ -77,6 +78,7 @@ def recommend(
     et0_mm_day: float,
     ecw: float | None = None,
     *,
+    palm_size: str = "normal",
     et0_source: str = "",
     et0_is_fallback: bool = False,
 ) -> dict:
@@ -92,7 +94,7 @@ def recommend(
     else:
         ecw_range = Range(C.DEFAULT_ECW_LOW, C.DEFAULT_ECW_HIGH)
 
-    need = palm_need_l_per_day(et0_mm_day)
+    need = palm_need_l_per_day(et0_mm_day, palm_size)
     lr = leaching_fraction(ecw_range.low, ecw_range.high)
 
     # Low path: lower need, gentler leaching, smaller safety margin.
@@ -112,7 +114,8 @@ def recommend(
         confidence = "medium"  # becomes "high" only after on-farm validation
 
     sources = [
-        {"item": "palm_need", "source": C.SAP_FLOW_SOURCE},
+        {"item": "palm_need_big", "source": C.BIG_PALM_SOURCE} if palm_size == "big"
+        else {"item": "palm_need", "source": C.SAP_FLOW_SOURCE},
         {"item": "et0", "source": et0_source or "reference evapotranspiration (FAO-56)"},
         {"item": "leaching", "source": f"{C.FAO_SALT_SOURCE}; {C.FAO29_LR_SOURCE}"},
         {"item": "safety", "source": C.ICBA_SAFETY_SOURCE},
@@ -122,6 +125,7 @@ def recommend(
 
     return {
         "palm_count": palm_count,
+        "palm_size": palm_size,
         "et0_mm_day": round(et0_mm_day, 2),
         "ecw": {**ecw_range.rounded(), "measured": ecw_measured},
         "leaching_fraction": lr.rounded(3),

@@ -39,6 +39,7 @@ def _cases() -> list[dict]:
         body = {
             "farm": _farm(rnd),
             "palm_count": rnd.choice([1, rnd.randint(2, 300), rnd.randint(300, 20000)]),
+            "palm_size": rnd.choice(["normal", "big"]),
             "ec_w": rnd.choice([None, round(rnd.uniform(0, 30), 1), rnd.uniform(0, 30)]),
         }
         if rnd.random() < 0.85:

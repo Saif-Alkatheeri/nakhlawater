@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections import OrderedDict
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Response
@@ -54,6 +55,7 @@ class AnalyzeRequest(BaseModel):
     farm: dict = Field(..., description="GeoJSON Polygon geometry of the farm (lon/lat)")
     palm_count: int = Field(..., gt=0, le=100_000)
     ec_w: float | None = Field(None, ge=0, le=60, description="Irrigation water EC in dS/m")
+    palm_size: Literal["normal", "big"] = "normal"
     bucket: BucketIn | None = None
     routine: RoutineIn = RoutineIn()
 
@@ -180,6 +182,7 @@ async def analyze(req: AnalyzeRequest) -> dict:
         req.palm_count,
         weather["et0_mm_day"],
         req.ec_w,
+        palm_size=req.palm_size,
         et0_source=weather["source"],
         et0_is_fallback=weather["is_fallback"],
     )

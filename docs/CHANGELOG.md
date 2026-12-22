@@ -11,4 +11,6 @@ The final submission was saved on 19 December 2026. Finalists may keep improving
 | 23 Dec | **"Too little / safe / too much" picture.** The first thing in the result, with a marker for the farm today. | The main idea was hidden at the bottom of the page. |
 | 23 Dec | **The phone does the maths.** The result no longer needs our server: about 0.1 s instead of up to 29 s when the server was asleep. 1,008 test farms give identical answers on the phone and the server. | One sleeping free server could stop the whole app. |
 | 23 Dec | **Real weather for this week.** The phone asks the weather service directly. | We found our server was often refused and used a typical monthly average instead. |
+| 23 Dec | **Palm size question.** Big, full palms now get a higher range, based on 10 commercial Abu Dhabi farms (Al-Muaini et al. 2019). | Those palms drink about twice as much as research-station palms, so the old range could have been too low for them. |
+| 23 Dec | **Corrected citations.** Each number now points to the right one of three 2019 papers, and the method page says we read their abstracts. | The README linked the wrong paper for the sap-flow numbers. |
 | 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |
