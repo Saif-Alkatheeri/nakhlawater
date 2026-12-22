@@ -97,6 +97,7 @@ html, body { margin: 0; background: var(--sand); }
 .bg-switch button:disabled { opacity: 0.55; cursor: default; }
 #map.drawing, #map.drawing .leaflet-interactive { cursor: crosshair; }
 .leaflet-control-attribution { font-size: 10px; }
+.leaflet-control-scale-line { direction: ltr; }
 
 /* ---------- Form ---------- */
 .step { margin-bottom: 18px; }
@@ -183,6 +184,9 @@ input[type=time]::-webkit-datetime-edit { padding: 0; }
   position: absolute; top: 33px; width: 0; height: 0; margin-inline-start: -8px;
   border: 8px solid transparent; border-top: 12px solid var(--ink); border-bottom: 0;
 }
+.gauge-box .badge { margin-top: 8px; }
+.num-main { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.map-link { display: flex; margin-top: 6px; min-height: 40px; padding: 6px 14px; font-size: 0.92rem; }
 .g-unit { margin: 5px 0 0; font-size: 0.78rem; color: var(--ink-2); text-align: center; }
 .g-status { margin: 8px 0 0; font-weight: 700; line-height: 1.4; }
 .g-status.over { color: #1d5788; }
@@ -197,10 +201,6 @@ input[type=time]::-webkit-datetime-edit { padding: 0; }
 .actions-box li::marker { font-weight: 800; color: #2f6b3a; }
 .actions-box li:first-child { font-weight: 700; }
 .actions-box .warn-item { color: var(--severe); font-weight: 700; }
-.res-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); margin: 0 0 6px; }
-.big { display: flex; flex-direction: column; margin-bottom: 6px; }
-.big-num { font-size: 2.5rem; font-weight: 800; color: var(--water); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.big-unit { font-weight: 600; }
 .sub { margin: 4px 0; color: var(--ink-2); }
 .result h3 { font-size: 0.98rem; margin: 18px 0 8px; }
 
@@ -234,15 +234,6 @@ input[type=time]::-webkit-datetime-edit { padding: 0; }
 .dot.z-weaker { background: #e4572e; }
 .dot.z-stronger { background: #7bd389; }
 
-.now { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--sand); }
-.now h3 { margin: 0 0 4px; }
-.now p { margin: 2px 0; }
-.now-line { font-weight: 700; }
-.now.over .now-status { color: var(--caution); }
-.now.within .now-status { color: var(--ok); }
-.now.under { background: #f7e1e1; }
-.now.under .now-status { color: var(--severe); font-weight: 700; }
-
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .tile { background: var(--palm-2); border-radius: 10px; padding: 10px 8px; text-align: center; }
 .tile-num { display: block; font-size: 1.35rem; font-weight: 800; color: var(--palm); font-variant-numeric: tabular-nums; }
@@ -250,7 +241,14 @@ input[type=time]::-webkit-datetime-edit { padding: 0; }
 
 /* Worker card */
 .card-wrap { margin-top: 18px; padding-top: 4px; border-top: 1px dashed var(--line); }
-.card-lang { display: block; margin-bottom: 10px; }
+.card-lang { margin: 0 0 6px; font-size: 0.86rem; color: var(--ink-2); }
+.lang-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.lang-chips button {
+  font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1.25; min-height: 48px; padding: 5px 4px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+}
+.lang-chips button span { display: block; font-size: 0.8rem; font-weight: 500; }
+.lang-chips button.on { border-color: var(--palm); background: var(--palm-2); box-shadow: inset 0 0 0 1px var(--palm); }
 /* Two cards for a big cut: the trial first, then all valves. */
 .card-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
 .card-modes button {
@@ -301,7 +299,6 @@ details ul { padding-inline-start: 18px; }
   .panel { border-inline-start: 0; padding: 16px 16px 32px; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
   .grid-3 label:last-child { grid-column: 1 / -1; }
-  .big-num { font-size: 2.2rem; }
   .card-actions .btn { flex: 1 1 auto; }
 }
 
@@ -311,3 +308,5 @@ details ul { padding-inline-start: 18px; }
 .farm-bar .btn { min-height: 40px; padding: 6px 12px; font-size: 0.92rem; }
 .farm-bar .btn.icon { padding: 6px 10px; }
 .farm-bar [hidden] { display: none; }
+summary::after { content: "▾"; margin-inline-start: 6px; }
+details[open] > summary::after { content: "▴"; }

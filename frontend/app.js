@@ -582,10 +582,14 @@ function save() {
     localStorage.setItem(STORE_KEY, JSON.stringify(data));
   } catch { /* storage unavailable: fine */ }
 }
+// First visit: follow the phone's language. After that, the user's own choice.
+function phoneLang() {
+  return (navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("ar") ? "ar" : "en";
+}
 function restore() {
   try {
     const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (!data) { renderFarmBar(); return "en"; }
+    if (!data) { renderFarmBar(); return phoneLang(); }
     if (Array.isArray(data.farms) && data.farms.length) {
       farms = data.farms;
     } else {
@@ -605,10 +609,14 @@ document.getElementById("form").addEventListener("change", save);
 // ---------- Submit ----------
 const num = (id) => parseFloat($(id).value);
 
-function showError(key, vars = {}) {
-  $("formError").textContent = t(key, vars);
-  $("formError").hidden = false;
-  $("formError").scrollIntoView({ behavior: "smooth", block: "center" });
+// The message appears inside the step it is about, not at the bottom.
+function showError(key, field) {
+  const box = $("formError"), step = field && $(field).closest(".step");
+  if (step) step.append(box); else $("calcBtn").before(box);
+  box.textContent = t(key);
+  box.hidden = false;
+  if (step && $(field).matches("input, select")) $(field).focus({ preventScroll: true });
+  (step || box).scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 $("form").addEventListener("submit", async (ev) => {
@@ -616,9 +624,9 @@ $("form").addEventListener("submit", async (ev) => {
   $("formError").hidden = true;
 
   const palms = parseInt($("palms").value, 10);
-  if (!farmGeometry) return showError("err_no_farm");
-  if (!(palms > 0)) return showError("err_no_palms");
-  if (palms > 100000) return showError("err_palms_max");
+  if (!farmGeometry) return showError("err_no_farm", "areaOut");
+  if (!(palms > 0)) return showError("err_no_palms", "palms");
+  if (palms > 100000) return showError("err_palms_max", "palms");
 
   const ecRaw = num("ec");
   let ec_w = null;
@@ -626,13 +634,13 @@ $("form").addEventListener("submit", async (ev) => {
     ec_w = $("ecUnit").value === "ppm" ? ecRaw / PPM_PER_DS_M : ecRaw;
     // Seawater is ~55 dS/m; Liwa wells are far below. A big number in the dS/m
     // box is almost always a ppm reading typed in the wrong unit.
-    if (ec_w > 30) return showError($("ecUnit").value === "ds" && ecRaw >= 100 ? "err_ec_unit" : "err_ec_high");
+    if (ec_w > 30) return showError($("ecUnit").value === "ds" && ecRaw >= 100 ? "err_ec_unit" : "err_ec_high", "ec");
   }
 
   const body = { farm: farmGeometry, palm_count: palms, palm_size: $("palmSize").value, ec_w };
   const secs = num("seconds"), bucketL = num("bucketL");
   if (secs > 0 && bucketL > 0) {
-    if (bucketL > 100 || secs > 3600) return showError("err_bucket");
+    if (bucketL > 100 || secs > 3600) return showError("err_bucket", "seconds");
     body.bucket = { bucket_l: bucketL, seconds: secs, outlets_per_palm: parseInt($("outlets").value, 10) || 1 };
     const curMin = num("curMin");
     body.routine = {
@@ -644,8 +652,8 @@ $("form").addEventListener("submit", async (ev) => {
   }
 
   // The same limits the server uses.
-  if (body.routine?.minutes_per_session > 600 || body.bucket?.outlets_per_palm > 50
-      || body.bucket?.outlets_per_palm < 1) return showError("err_invalid");
+  if (body.routine?.minutes_per_session > 600) return showError("err_invalid", "curMin");
+  if (body.bucket?.outlets_per_palm > 50 || body.bucket?.outlets_per_palm < 1) return showError("err_invalid", "outlets");
 
   const btn = $("calcBtn");
   btn.disabled = true;
@@ -792,7 +800,7 @@ function renderSat() {
       lg.append(li);
     }
     box.append(lg);
-    if (pct > 0) box.append(el("p", "hint small", t("sat_mixed")));
+    if (pct > 0) box.append(mapButton());
     if (z.trend && z.trend.direction) {
       box.append(el("p", "sub", t("sat_trend", { date: fmtDate(z.trend.previous_date), dir: t(`trend_${z.trend.direction}`) })));
     }
@@ -802,7 +810,9 @@ function renderSat() {
     const known = ["too_small", "too_large", "no_image", "unavailable"];
     box.append(el("p", "sat-main", t(known.includes(z.status) ? `sat_${z.status}` : "sat_unavailable")));
   }
-  box.append(el("p", "hint small", t("sat_relative")));
+  const more = el("details");
+  more.append(el("summary", null, t("sat_more")), el("p", null, t("sat_mixed")), el("p", null, t("sat_relative")));
+  box.append(more);
 }
 
 // ---------- Result ----------
@@ -825,40 +835,69 @@ function el(tag, cls, text) {
 function renderResult(data) {
   const r = data.result, w = data.weather;
   const out = $("result");
+  const open = out.querySelector(".sources")?.open;   // keep it open when only the language changes
   out.replaceChildren();
   if (farms[curFarm].example) out.append(el("p", "example-tag", t("example_note")));
 
-  out.append(renderGauge(data));
+  // Order: where the farm stands, what to do, what it saves, the worker's card,
+  // the satellite check. Everything else is one tap away under "How we got
+  // these numbers".
+  const gauge = renderGauge(data);
+  gauge.append(el("span", `badge ${r.confidence}`, t("confidence", { level: t(`conf_${r.confidence}`) })));
+  if (w.saved_on) gauge.append(el("p", "warn", t("weather_saved", { date: fmtDate(w.saved_on) })));
+  // "under_leaching" is already the status line under the picture.
+  for (const wkey of data.warnings) if (wkey !== "under_leaching") gauge.append(el("p", "warn", t(`warn_${wkey}`)));
+  out.append(gauge);
 
-  // Then plain instructions: what the owner should actually do.
   const act = el("section", "actions-box");
   act.id = "actBox";
   out.append(act);
+  if (r.salinity.level !== "ok") out.append(el("div", `alert ${r.salinity.level}`, t(r.salinity.key)));
 
-  out.append(el("h2", "res-title", t("res_title")));
-  const big = el("div", "big");
-  big.append(
+  const s = data.savings;
+  if (s && s.percent > 0 && data.current.status === "over") {
+    out.append(el("h3", null, t(trialSchedule(data) ? "save_title_after" : "save_title")));
+    const tiles = el("div", "tiles");
+    for (const [v, k] of [[`${Math.round(s.percent)}%`, "save_pct"], [fmt(s.farm_m3_week), "save_m3"], [s.pump_hours_week_saved.toFixed(1), "save_pump"]]) {
+      const tile = el("div", "tile");
+      tile.append(el("span", "tile-num", v), el("span", "tile-lbl", t(k)));
+      tiles.append(tile);
+    }
+    out.append(tiles);
+  }
+
+  out.append(renderCard(data));
+
+  const sat = el("section", "sat");
+  sat.id = "satBox";
+  const numbers = renderNumbers(data);
+  numbers.open = !!open;
+  out.append(sat, numbers);
+
+  out.hidden = false;
+  renderSat();
+}
+
+// Everything behind the result, closed until someone wants it.
+function renderNumbers(data) {
+  const r = data.result, w = data.weather;
+  const box = el("details", "sources");
+  box.append(el("summary", null, t("numbers_title")));
+  box.append(
     // "600–1,100" in English, "600 إلى 1,100" in Arabic: a bare dash range is ambiguous right-to-left.
-    el("span", "big-num", t("range", { lo: fmt(r.per_palm_l_week.low), hi: fmt(r.per_palm_l_week.high) })),
-    el("span", "big-unit", t("per_palm_week"))
-  );
-  out.append(
-    big,
-    el("p", "sub", t("per_palm_day", { lo: fmt(r.per_palm_l_day.low), hi: fmt(r.per_palm_l_day.high) })),
-    el("p", "sub", t("whole_farm", { lo: fmt(r.farm_m3_week.low), hi: fmt(r.farm_m3_week.high) }))
+    el("p", "num-main", `${t("range", { lo: fmt(r.per_palm_l_week.low), hi: fmt(r.per_palm_l_week.high) })} ${t("per_palm_week")}`),
+    el("p", null, t("per_palm_day", { lo: fmt(r.per_palm_l_day.low), hi: fmt(r.per_palm_l_day.high) })),
+    el("p", null, t("whole_farm", { lo: fmt(r.farm_m3_week.low), hi: fmt(r.farm_m3_week.high) }))
   );
 
-  // Split bar
   const b = r.breakdown_l_day;
-  const parts = [
+  box.append(el("h3", null, t("split_title")));
+  const bar = el("div", "bar"), legend = el("ul", "legend");
+  for (const [k, label, v] of [
     ["need", t("split_need"), mid(b.palm_need)],
     ["leach", t("split_leach"), mid(b.leaching)],
     ["safety", t("split_safety"), mid(b.safety)],
-  ];
-  out.append(el("h3", "split-title", t("split_title")));
-  const bar = el("div", "bar");
-  const legend = el("ul", "legend");
-  for (const [k, label, v] of parts) {
+  ]) {
     const seg = el("div", `seg ${k}`);
     seg.style.flexGrow = String(v);
     bar.append(seg);
@@ -866,47 +905,12 @@ function renderResult(data) {
     li.append(el("span", `dot ${k}`), el("span", null, `${label} ~${fmt(v)} ${t("unit_l")}`));
     legend.append(li);
   }
-  out.append(bar, legend);
+  box.append(bar, legend);
 
-  out.append(el("div", `alert ${r.salinity.level}`, t(r.salinity.key)));
-
-  const sat = el("section", "sat");
-  sat.id = "satBox";
-  out.append(sat);
-
-  // Current vs safe + savings
-  if (data.current) {
-    const box = el("div", `now ${data.current.status}`);
-    box.append(
-      el("h3", null, t("now_title")),
-      el("p", "now-line", t("now_line", { l: fmt(data.current.l_per_palm_week) })),
-      el("p", "now-status", t(`status_${data.current.status}`))
-    );
-    out.append(box);
-    const s = data.savings;
-    if (s && s.percent > 0) {
-      const tiles = el("div", "tiles");
-      for (const [v, k] of [[`${Math.round(s.percent)}%`, "save_pct"], [fmt(s.farm_m3_week), "save_m3"], [s.pump_hours_week_saved.toFixed(1), "save_pump"]]) {
-        const tile = el("div", "tile");
-        tile.append(el("span", "tile-num", v), el("span", "tile-lbl", t(k)));
-        tiles.append(tile);
-      }
-      out.append(tiles);
-    }
-  }
-
-  // Worker card
-  out.append(renderCard(data));
-
-  const why = el("details", "why");
-  why.append(
-    el("summary", null, t("why_title")),
-    el("p", null, t("why_body", {
-      lo: Math.round(r.leaching_fraction.low * 100),
-      hi: Math.round(r.leaching_fraction.high * 100),
-    }))
-  );
-  out.append(why);
+  box.append(el("h3", null, t("why_title")), el("p", null, t("why_body", {
+    lo: Math.round(r.leaching_fraction.low * 100),
+    hi: Math.round(r.leaching_fraction.high * 100),
+  })));
 
   const facts = el("ul", "facts");
   const past = w.past_7_days_mm_day != null ? t("weather_past", { past: w.past_7_days_mm_day.toFixed(1) }) : "";
@@ -916,32 +920,35 @@ function renderResult(data) {
     : t("ec_line_default", { lo: r.ecw.low, hi: r.ecw.high })));
   facts.append(el("li", null, t(`size_line_${r.palm_size}`)));
   if (data.schedule) facts.append(el("li", null, t("flow_line", { lpm: data.schedule.palm_lpm.toFixed(1) })));
-  out.append(facts);
+  box.append(facts);
 
-  out.append(el("span", `badge ${r.confidence}`, t("confidence", { level: t(`conf_${r.confidence}`) })));
-  if (w.saved_on) out.append(el("p", "warn", t("weather_saved", { date: fmtDate(w.saved_on) })));
-  for (const wkey of data.warnings) out.append(el("p", "warn", t(`warn_${wkey}`)));
-
-  const src = el("details", "sources");
-  src.append(el("summary", null, t("sources")));
+  box.append(el("h3", null, t("sources")));
   const ul = el("ul");
-  // Translated in the app (the API's English text is only a fallback).
   for (const s of r.sources) {
     const key = s.item === "et0" ? (w.is_fallback ? "src_et0_fallback" : "src_et0_live") : `src_${s.item}`;
-    ul.append(el("li", null, STRINGS.en[key] ? t(key) : s.source));
+    ul.append(el("li", null, t(key)));
   }
-  const li = el("li");
-  const a = el("a", null, t("src_method_link"));
+  const li = el("li"), a = el("a", null, t("src_method_link"));
   a.href = "https://github.com/Saif-Alkatheeri/nakhlawater/blob/main/docs/METHOD.md";
   a.target = "_blank";
   a.rel = "noopener";
   li.append(a);
   ul.append(li);
-  src.append(ul);
-  out.append(src);
+  box.append(ul);
+  return box;
+}
 
-  out.hidden = false;
-  renderSat();
+// Take the user back up to their farm, with the orange places in view.
+function showOnMap() {
+  if (map.hasLayer(osm)) setBackground(false);
+  if (farmGeometry) map.fitBounds(L.geoJSON(farmGeometry).getBounds(), { padding: [30, 30], maxZoom: 18 });
+  $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function mapButton() {
+  const b = el("button", "btn secondary map-link", t("show_map"));
+  b.type = "button";
+  b.addEventListener("click", showOnMap);
+  return b;
 }
 
 // The whole idea in one picture: too little leaves salt, too much wastes water.
@@ -997,10 +1004,6 @@ function renderActions() {
         items.push([t(trial ? "act_change_trial" : "act_change", { new: target, cur: now, days }), false]);
         if (trial) items.push([t("act_trial_check"), false]);
         else if (isBigCut(d)) items.push([t("act_trial_one", { cur: now }), false]);
-        const s = d.savings;
-        if (s && s.percent > 0) {
-          items.push([t(trial ? "act_save_after" : "act_save", { pct: Math.round(s.percent), m3: fmt(s.farm_m3_week), pump: s.pump_hours_week_saved.toFixed(1) }), false]);
-        }
       } else if (cur.status === "under") {
         items.push([t("act_increase", { new: target, cur: now, days }), true]);
       } else {
@@ -1017,13 +1020,17 @@ function renderActions() {
   } else {
     items.push([t("act_bucket"), false]);
   }
-  if (zones && zones.status === "ok" && zones.area_pct && zones.area_pct.weaker > 0) items.push([t("act_zones"), false]);
+  if (zones && zones.status === "ok" && zones.area_pct && zones.area_pct.weaker > 0) items.push([t("act_zones"), false, mapButton]);
   if (!d.result.ecw.measured) items.push([t("act_ec"), false]);
   items.push([t("act_weekly"), false]);
 
   box.replaceChildren(el("h2", null, t("act_title")));
   const ol = el("ol");
-  for (const [text, warn] of items) ol.append(el("li", warn ? "warn-item" : null, text));
+  for (const [text, warn, extra] of items) {
+    const li = el("li", warn ? "warn-item" : null, text);
+    if (extra) li.append(extra());
+    ol.append(li);
+  }
   box.append(ol);
 }
 
@@ -1055,16 +1062,23 @@ function renderCard(data) {
     return wrap;
   }
 
-  const pick = el("label", "card-lang");
-  pick.append(el("span", null, t("card_lang")));
-  const sel = el("select");
-  for (const [code, w] of Object.entries(WORKER)) {
-    const o = el("option", null, t(`wl_${code}`));
-    o.value = code;
-    sel.append(o);
+  wrap.append(el("p", "card-lang", t("card_lang")));
+  const pick = el("div", "lang-chips");
+  pick.setAttribute("role", "group");
+  pick.setAttribute("aria-label", t("card_lang"));
+  for (const [code, words] of Object.entries(WORKER)) {
+    const b = el("button", null, t(`wl_${code}`));
+    if (words.name !== b.textContent) { const own = el("span", null, words.name); own.lang = code; b.append(own); }
+    b.type = "button";
+    b.dataset.lang = code;
+    b.addEventListener("click", () => { cardLang = code; markLang(); draw(); save(); });
+    pick.append(b);
   }
-  sel.value = cardLang;
-  pick.append(sel);
+  const markLang = () => pick.querySelectorAll("button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.lang === cardLang);
+    b.setAttribute("aria-pressed", b.dataset.lang === cardLang);
+  });
+  markLang();
   wrap.append(pick);
 
   // A big cut has two cards: first the trial, then all valves.
@@ -1093,7 +1107,7 @@ function renderCard(data) {
   wrap.append(card, actions, el("p", "hint small", t("card_assume")));
 
   const draw = () => {
-    const lang = sel.value;
+    const lang = cardLang;
     const sched = schedule();
     card.replaceChildren();
     card.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
@@ -1118,10 +1132,9 @@ function renderCard(data) {
       el("p", "wc-rule", `🌴 ${tw(lang, "ask_owner")}`)
     );
   };
-  sel.addEventListener("change", () => { cardLang = sel.value; draw(); save(); });
   draw();
 
-  const text = () => cardLines(schedule(), sel.value).join("\n");
+  const text = () => cardLines(schedule(), cardLang).join("\n");
   const wa = el("a", "btn wa", t("share_wa"));
   wa.target = "_blank";
   wa.rel = "noopener";
