@@ -94,7 +94,10 @@ const STRINGS = {
     act_time: "You start at {start}. Watering before 8 AM or after 5 PM loses less water to the sun and wind.",
     act_run: "Run each valve for {new} min ({days}), starting at {start}.",
     act_save: "That saves about {pct}% of the water ({m3} m³) and {pump|hour} of pumping every week.",
-    act_trial: "That is a big change, so try it on one valve first for 1–2 weeks. Check that the soil is still moist about 30 cm down (push in a stick or screwdriver) and that the palms look the same, then change the other valves.",
+    act_change_trial: "For the first 1–2 weeks, change valve 1 only: {new} min instead of {cur} min ({days}). Leave the other valves at {cur} min.",
+    act_trial_check: "Then check valve 1's palms: is the soil still moist about 30 cm down (push in a stick or screwdriver), and do the palms look the same? If yes, send your worker the \"all valves\" card.",
+    act_trial_one: "That is a big change. After a week, check that the soil is still moist about 30 cm down (push in a stick or screwdriver) and that the palms look the same. If not, go back to {cur} min and do the bucket test again.",
+    act_save_after: "Once all valves change, that saves about {pct}% of the water ({m3} m³) and {pump|hour} of pumping every week.",
     act_send: "Send the schedule card below to your worker on WhatsApp, in their language.",
     act_bucket: "Do the 1-minute bucket test (step 4) to get the exact minutes for each valve.",
     act_zones: "Walk to the orange areas on the map first and check the drippers, hoses and soil there.",
@@ -125,6 +128,8 @@ const STRINGS = {
 
     card_heading: "Worker schedule card",
     card_lang: "Worker's language",
+    card_mode_trial: "1. Trial: valve 1 only",
+    card_mode_all: "2. After it: all valves",
     card_need_bucket: "Do the 1-minute bucket test (step 4) to turn litres into minutes for each valve.",
     share_wa: "Send on WhatsApp",
     share_any: "Share",
@@ -283,7 +288,10 @@ const STRINGS = {
     act_time: "تبدا الساعة {start}. السقي قبل الساعة 8 الصبح أو بعد 5 العصر يضيع منه ماي أقل مع الشمس والهوا.",
     act_run: "شغّل كل محبس {new|min} ({days})، تبدا الساعة {start}.",
     act_save: "جذي توفّر تقريباً {pct}٪ من الماي ({m3} م³) و{pump|hour} تشغيل مضخة كل أسبوع.",
-    act_trial: "هذا تغيير كبير، فجرّبه أول على محبس واحد أسبوع أو أسبوعين. تأكد إن التربة بعدها مبلولة على عمق 30 سم تقريباً (دخّل عود أو درنفيس) وإن النخل ما تغيّر، بعدين غيّر باقي المحابس.",
+    act_change_trial: "أول أسبوع أو أسبوعين غيّر المحبس 1 بس: خلّه {new|min} بدال {cur|min} ({days}). باقي المحابس خلّها على {cur|min} مثل ما هي.",
+    act_trial_check: "بعدها تأكد إن التربة عند نخل المحبس 1 بعدها مبلولة على عمق 30 سم تقريباً (دخّل عود أو درنفيس) وإن النخل ما تغيّر. إذا كل شي زين، طرّش للعامل جدول «كل المحابس».",
+    act_trial_one: "هذا تغيير كبير. بعد أسبوع تأكد إن التربة بعدها مبلولة على عمق 30 سم تقريباً (دخّل عود أو درنفيس) وإن النخل ما تغيّر. إذا لا، ارجع على {cur|min} وسوِّ اختبار السطل مرة ثانية.",
+    act_save_after: "يوم تغيّر كل المحابس، بتوفّر تقريباً {pct}٪ من الماي ({m3} م³) و{pump|hour} تشغيل مضخة كل أسبوع.",
     act_send: "طرّش جدول العامل اللي تحت للعامل على الواتساب، بلغته.",
     act_bucket: "سوِّ اختبار السطل (الخطوة 4) عشان نعطيك كم دقيقة بالضبط لكل محبس.",
     act_zones: "امشِ أول للأماكن البرتقالية في الخريطة وشيّك على النقّاطات والهوزات والتربة هناك.",
@@ -314,6 +322,8 @@ const STRINGS = {
 
     card_heading: "جدول العامل",
     card_lang: "لغة العامل",
+    card_mode_trial: "1. تجربة: المحبس 1 بس",
+    card_mode_all: "2. بعدها: كل المحابس",
     card_need_bucket: "سوِّ اختبار السطل (الخطوة 4) عشان نحوّل اللترات لدقايق لكل محبس.",
     share_wa: "طرّش على الواتساب",
     share_any: "شارك",
@@ -402,6 +412,7 @@ const WORKER = {
     min_rule: "Never less than {m} min per valve, or salt stays in the soil.",
     max_rule: "Not more: extra water is wasted.",
     week_of: "Week of {date}",
+    trial_note: "Trial: only valve 1 changes. Keep the other valves as before.",
     ask_owner: "Palms look weak? Tell the owner.",
   },
   ar: {
@@ -414,6 +425,7 @@ const WORKER = {
     min_rule: "لا تشغّل أي محبس أقل من {m|min}، وإلا الملح يقعد في التربة.",
     max_rule: "ولا أكثر: الماي الزيادة يروح خسارة.",
     week_of: "أسبوع {date}",
+    trial_note: "تجربة: بس المحبس 1 يتغيّر. خلّ باقي المحابس مثل قبل.",
     ask_owner: "إذا النخل بان ضعيف، خبّر صاحب العزبة.",
   },
   ur: {
@@ -426,6 +438,7 @@ const WORKER = {
     min_rule: "ہر والو {m} منٹ سے کم نہ چلائیں، ورنہ نمک مٹی میں رہ جاتا ہے۔",
     max_rule: "زیادہ بھی نہ چلائیں: اضافی پانی ضائع ہوتا ہے۔",
     week_of: "ہفتہ: {date}",
+    trial_note: "آزمائش: صرف والو 1 بدلا ہے۔ باقی والو پہلے کی طرح چلائیں۔",
     ask_owner: "اگر کھجور کے درخت کمزور لگیں تو مالک کو بتائیں۔",
   },
   hi: {
@@ -438,6 +451,7 @@ const WORKER = {
     min_rule: "हर वाल्व {m} मिनट से कम न चलाएँ, वरना नमक मिट्टी में रह जाता है।",
     max_rule: "ज़्यादा भी न चलाएँ: ज़्यादा पानी बर्बाद होता है।",
     week_of: "सप्ताह: {date}",
+    trial_note: "ट्रायल: सिर्फ़ वाल्व 1 बदला है। बाकी वाल्व पहले की तरह चलाएँ।",
     ask_owner: "अगर खजूर के पेड़ कमज़ोर दिखें, तो मालिक को बताएँ।",
   },
   ml: {
@@ -450,6 +464,7 @@ const WORKER = {
     min_rule: "ഓരോ വാൽവും {m} മിനിറ്റിൽ കുറയ്ക്കരുത്, അല്ലെങ്കിൽ ഉപ്പ് മണ്ണിൽ തങ്ങും.",
     max_rule: "കൂടുതലും പാടില്ല: അധിക വെള്ളം പാഴാകും.",
     week_of: "ആഴ്ച: {date}",
+    trial_note: "പരീക്ഷണം: വാൽവ് 1 മാത്രം മാറ്റി. മറ്റ് വാൽവുകൾ പഴയതുപോലെ തുടരുക.",
     ask_owner: "ഈന്തപ്പനകൾ ക്ഷീണിച്ചതായി തോന്നിയാൽ ഉടമയെ അറിയിക്കുക.",
   },
   bn: {
@@ -462,6 +477,7 @@ const WORKER = {
     min_rule: "প্রতিটি ভালভ {m} মিনিটের কম চালাবেন না, না হলে লবণ মাটিতে থেকে যায়।",
     max_rule: "বেশিও চালাবেন না: বাড়তি পানি নষ্ট হয়।",
     week_of: "সপ্তাহ: {date}",
+    trial_note: "পরীক্ষা: শুধু ভালভ 1 বদলেছে। বাকি ভালভ আগের মতোই চালান।",
     ask_owner: "খেজুর গাছ দুর্বল দেখালে মালিককে জানান।",
   },
 };

@@ -24,6 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Stamp our own scripts with the commit, so a phone never mixes a new page
+      # with an old cached script.
+      - run: sed -i -E "s/(src|href)=\"((i18n|model|app)\.js|style\.css)\"/\1=\"\2?v=${GITHUB_SHA::7}\"/" frontend/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -621,6 +621,7 @@ $("form").addEventListener("submit", async (ev) => {
     if (res.status === 422) { showError("err_invalid"); return; }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     lastData = await res.json();
+    cardMode = "trial";
     renderResult(lastData);
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
     loadZones(farmGeometry);
@@ -876,13 +877,16 @@ function renderActions() {
     if (cur) {
       const now = Math.round(cur.minutes_per_session);
       if (cur.status === "over") {
-        items.push([t("act_change", { new: target, cur: now, days }), false]);
+        // Big cuts: a one-valve trial and a simple soil check first. The
+        // worker card shows the same thing (see trialSchedule in model.js).
+        const trial = trialSchedule(d);
+        items.push([t(trial ? "act_change_trial" : "act_change", { new: target, cur: now, days }), false]);
+        if (trial) items.push([t("act_trial_check"), false]);
+        else if (isBigCut(d)) items.push([t("act_trial_one", { cur: now }), false]);
         const s = d.savings;
         if (s && s.percent > 0) {
-          items.push([t("act_save", { pct: Math.round(s.percent), m3: fmt(s.farm_m3_week), pump: s.pump_hours_week_saved.toFixed(1) }), false]);
+          items.push([t(trial ? "act_save_after" : "act_save", { pct: Math.round(s.percent), m3: fmt(s.farm_m3_week), pump: s.pump_hours_week_saved.toFixed(1) }), false]);
         }
-        // Big cuts: build trust with a one-valve trial and a simple soil check first.
-        if (s && s.percent >= 40) items.push([t("act_trial"), false]);
       } else if (cur.status === "under") {
         items.push([t("act_increase", { new: target, cur: now, days }), true]);
       } else {
@@ -911,6 +915,7 @@ function renderActions() {
 
 // ---------- Worker schedule card ----------
 let cardLang = "en";
+let cardMode = "trial";   // big cuts: "trial" (valve 1 only) or "all"
 
 function cardLines(sched, lang) {
   const date = new Date().toLocaleDateString(`${lang}-u-nu-latn`, { day: "numeric", month: "short" });
@@ -921,8 +926,9 @@ function cardLines(sched, lang) {
     "",
   ];
   for (const s of sched.slots) {
-    lines.push(`🚰 ${tw(lang, "valve", { n: s.valve })}: ⏰ ${s.start} → ${tw(lang, "minutes", { m: s.minutes })}`);
+    lines.push(`${sched.trial && s.valve === 1 ? "👉" : "🚰"} ${tw(lang, "valve", { n: s.valve })}: ⏰ ${s.start} → ${tw(lang, "minutes", { m: s.minutes })}`);
   }
+  if (sched.trial) lines.push("", `👉 ${tw(lang, "trial_note")}`);
   lines.push("", `⚠️ ${tw(lang, "min_rule", { m: sched.min_safe_minutes })}`, `💧 ${tw(lang, "max_rule")}`, `🌴 ${tw(lang, "ask_owner")}`);
   return lines;
 }
@@ -947,13 +953,34 @@ function renderCard(data) {
   pick.append(sel);
   wrap.append(pick);
 
+  // A big cut has two cards: first the trial, then all valves.
+  const trial = trialSchedule(data);
+  const schedule = () => (trial && cardMode === "trial" ? trial : data.schedule);
+  if (trial) {
+    const modes = el("div", "card-modes");
+    modes.setAttribute("role", "group");
+    for (const m of ["trial", "all"]) {
+      const b = el("button", null, t(`card_mode_${m}`));
+      b.type = "button";
+      b.addEventListener("click", () => { cardMode = m; markMode(); draw(); });
+      b.dataset.mode = m;
+      modes.append(b);
+    }
+    wrap.append(modes);
+  }
+  const markMode = () => wrap.querySelectorAll(".card-modes button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.mode === cardMode);
+    b.setAttribute("aria-pressed", b.dataset.mode === cardMode);
+  });
+  markMode();
+
   const card = el("div", "wcard");
   const actions = el("div", "card-actions");
   wrap.append(card, actions, el("p", "hint small", t("card_assume")));
 
   const draw = () => {
     const lang = sel.value;
-    const sched = data.schedule;
+    const sched = schedule();
     card.replaceChildren();
     card.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
     card.lang = lang;
@@ -961,7 +988,7 @@ function renderCard(data) {
     card.append(el("div", "wc-title", `🌴 ${tw(lang, "title")}`), el("div", "wc-days", `📅 ${days}`));
     const list = el("ol", "wc-slots");
     for (const s of sched.slots) {
-      const li = el("li");
+      const li = el("li", sched.trial && s.valve === 1 ? "changed" : null);
       li.append(
         el("span", "wc-valve", tw(lang, "valve", { n: s.valve })),
         el("span", "wc-time", s.start),
@@ -970,6 +997,7 @@ function renderCard(data) {
       list.append(li);
     }
     card.append(list);
+    if (sched.trial) card.append(el("p", "wc-rule wc-trial", `👉 ${tw(lang, "trial_note")}`));
     card.append(
       el("p", "wc-rule warn-rule", `⚠️ ${tw(lang, "min_rule", { m: sched.min_safe_minutes })}`),
       el("p", "wc-rule", `💧 ${tw(lang, "max_rule")}`),
@@ -979,7 +1007,7 @@ function renderCard(data) {
   sel.addEventListener("change", () => { cardLang = sel.value; draw(); save(); });
   draw();
 
-  const text = () => cardLines(data.schedule, sel.value).join("\n");
+  const text = () => cardLines(schedule(), sel.value).join("\n");
   const wa = el("a", "btn wa", t("share_wa"));
   wa.target = "_blank";
   wa.rel = "noopener";

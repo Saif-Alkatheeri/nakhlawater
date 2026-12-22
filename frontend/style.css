@@ -222,6 +222,15 @@ input[type=time]::-webkit-datetime-edit { padding: 0; }
 /* Worker card */
 .card-wrap { margin-top: 18px; padding-top: 4px; border-top: 1px dashed var(--line); }
 .card-lang { display: block; margin-bottom: 10px; }
+/* Two cards for a big cut: the trial first, then all valves. */
+.card-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.card-modes button {
+  font: inherit; font-size: 0.88rem; font-weight: 700; min-height: 46px; padding: 6px 8px; cursor: pointer;
+  border: 1px solid var(--palm); border-radius: 10px; background: #fff; color: var(--palm);
+}
+.card-modes button.on { background: var(--palm); color: #fff; }
+.wc-slots li.changed { border: 2px solid var(--water); background: #eef5fb; }
+.wc-trial { color: var(--water); font-weight: 700; }
 .wcard {
   background: #fffaf0; border: 2px solid var(--palm); border-radius: 14px;
   padding: 14px 16px; margin-bottom: 10px;
