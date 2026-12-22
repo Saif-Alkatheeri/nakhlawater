@@ -10,7 +10,7 @@ const API_BASE =
   (location.protocol === "file:" ? "http://127.0.0.1:8000"
     : location.hostname.endsWith("github.io") ? "https://nakhlawater.onrender.com" : "");
 
-const LIWA = [23.1, 53.77];
+const LIWA = [23.1194, 53.7787];   // palm farms in Liwa, not bare sand
 const PPM_PER_DS_M = 640; // FAO: TDS (ppm) ≈ 640 × EC (dS/m)
 const STORE_KEY = "nakhlawater:v1";
 
@@ -36,7 +36,7 @@ function applyLang(lang) {
 langSel.addEventListener("change", () => applyLang(langSel.value));
 
 // ---------- Map ----------
-const map = L.map("map", { zoomControl: true }).setView(LIWA, 14);
+const map = L.map("map", { zoomControl: true }).setView(LIWA, 15);
 const ESRI_IMG = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer";
 // Sharp phone screens get tiles one zoom level more detailed (Leaflet "retina").
 const RETINA = (window.devicePixelRatio || 1) > 1.5;
@@ -322,6 +322,7 @@ function showFarm(geometry, fit = false) {
 }
 
 $("drawBtn").addEventListener("click", () => {
+  if (farms[curFarm].example) leaveExample(true);
   corners = [];
   farmGeometry = null;
   zones = null;
@@ -466,6 +467,14 @@ const FIELD_DEFAULTS = Object.fromEntries(FIELDS.map((f) => {
   const e = $(f);
   return [f, e.tagName === "SELECT" ? e.options[0].value : e.defaultValue];
 }));
+// The example: a real palm block in Liwa with made-up numbers, always labelled
+// as an example. It is a farm of its own, so it never touches the user's data.
+const EXAMPLE = {
+  farm: { type: "Polygon", coordinates: [[
+    [53.7778, 23.1186], [53.7796, 23.1186], [53.7796, 23.1202], [53.7778, 23.1202], [53.7778, 23.1186],
+  ]] },
+  fields: { palms: "400", ec: "4.5", ecUnit: "ds", bucketL: "10", seconds: "75", outlets: "2", curMin: "20", sessions: "7", valves: "4", startTime: "06:00" },
+};
 let farms = [{ name: "", farm: null, fields: {} }];
 let curFarm = 0;
 
@@ -475,6 +484,7 @@ function collectFarm() {
   farms[curFarm] = { ...farms[curFarm], farm: farmGeometry, fields };
 }
 function farmName(i) {
+  if (farms[i].example) return farms[i].name || t("farm_example");
   return farms[i].name || t("farm_n", { n: i + 1 });
 }
 function loadFarm(i) {
@@ -511,7 +521,33 @@ function renderFarmBar() {
   $("farmAdd").textContent = t(many ? "farm_add_more" : "farm_add");
   $("farmRename").title = t("farm_rename");
   $("farmDel").title = t("farm_delete");
+  const example = !!farms[curFarm].example;
+  $("exampleOffer").hidden = example;
+  $("exampleNote").hidden = !example;
 }
+function openExample() {
+  collectFarm();
+  let i = farms.findIndex((f) => f.example);
+  if (i < 0) i = farms.push({ name: "", example: true }) - 1;
+  farms[i] = { name: "", example: true, farm: EXAMPLE.farm, fields: { ...EXAMPLE.fields } };
+  loadFarm(i);
+  save();
+  $("form").requestSubmit();
+}
+// Back to the user's own farms. With `blank`, land on one that has no outline
+// yet, so drawing never replaces a farm they already saved.
+function leaveExample(blank = false) {
+  farms = farms.filter((f) => !f.example);
+  let i = blank ? farms.findIndex((f) => !f.farm) : 0;
+  if (i < 0 || !farms.length) i = farms.push({ name: "", farm: null, fields: {} }) - 1;
+  loadFarm(i);
+  save();
+}
+$("exampleBtn").addEventListener("click", openExample);
+$("exampleLeave").addEventListener("click", () => {
+  leaveExample();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 $("farmSel").addEventListener("change", () => {
   collectFarm();
   loadFarm(parseInt($("farmSel").value, 10));
@@ -752,6 +788,7 @@ function renderResult(data) {
   const r = data.result, w = data.weather;
   const out = $("result");
   out.replaceChildren();
+  if (farms[curFarm].example) out.append(el("p", "example-tag", t("example_note")));
 
   // Plain instructions first: what the owner should actually do.
   const act = el("section", "actions-box");
@@ -1031,6 +1068,8 @@ function renderCard(data) {
 
 // ---------- Start ----------
 applyLang(restore());
+// A link straight to the example, for judges and demos: ?example
+if (new URLSearchParams(location.search).has("example")) openExample();
 // Wake the (free, sleeping) server while the user is still drawing, and say
 // so if it is slow, so the app never looks broken.
 (function wakeServer() {

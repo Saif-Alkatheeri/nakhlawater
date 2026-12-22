@@ -196,6 +196,12 @@ input[type=time]::-webkit-datetime-edit { padding: 0; }
 .alert.severe { background: #f7e1e1; border-color: var(--severe); }
 
 .intro { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: var(--palm-2); color: var(--palm-d); font-weight: 600; font-size: 0.92rem; line-height: 1.4; }
+.example-offer { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+.example-offer .btn { flex: none; }
+.example-offer .hint { margin: 0; }
+.example-note { margin: 0 0 18px; padding: 10px 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #f0d9a8; }
+.example-note p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.45; }
+.example-tag { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #f0d9a8; font-size: 0.86rem; line-height: 1.4; }
 .sat { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f3f6fa; }
 .sat h3 { margin: 0 0 6px; }
 .sat p { margin: 4px 0; }

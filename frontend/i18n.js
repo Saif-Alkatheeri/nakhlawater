@@ -168,6 +168,11 @@ const STRINGS = {
     footer: "Free and open source. Results are estimates; they do not replace advice from ADAFSA or an agronomist.",
 
     intro: "3 steps: draw your farm → enter palms and water → get a safe schedule for your worker.",
+    example_btn: "▶ Try an example farm",
+    example_hint: "No farm nearby? See a full result in one tap.",
+    example_note: "This is an example: a real palm block in Liwa with made-up numbers. It is not a real farm's data.",
+    example_leave: "Use my own farm",
+    farm_example: "Example farm",
     waking_banner: "⏳ The free server sleeps when nobody is using it. Waking it up… this can take up to a minute. You can start drawing your farm.",
     server_ready: "✓ Server ready.",
     waking: "Waking up the server… this can take up to a minute.",
@@ -362,6 +367,11 @@ const STRINGS = {
     footer: "مجاني ومفتوح المصدر. النتايج تقديرية وما تغني عن نصيحة جهاز أبوظبي للزراعة والسلامة الغذائية أو مهندس زراعي.",
 
     intro: "3 خطوات: ارسم مزرعتك ← اكتب عدد النخل والماي ← خذ جدول ري آمن للعامل.",
+    example_btn: "▶ شوف مثال جاهز",
+    example_hint: "مب في المزرعة الحين؟ شوف نتيجة كاملة بضغطة وحدة.",
+    example_note: "هذا مثال: المكان مزرعة نخل في ليوا، بس الأرقام من عندنا، مب أرقام مزرعة حقيقية.",
+    example_leave: "احسب حق مزرعتي",
+    farm_example: "مزرعة مثال",
     waking_banner: "⏳ السيرفر المجاني يرقد إذا محد استخدمه، وقاعدين نقوّمه… ممكن ياخذ لين دقيقة. تقدر تبدا ترسم مزرعتك.",
     server_ready: "✓ السيرفر جاهز.",
     waking: "قاعدين نقوّم السيرفر… ممكن ياخذ لين دقيقة.",
