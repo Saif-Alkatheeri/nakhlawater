@@ -1,6 +1,7 @@
 # Render's free server sleeps after 15 minutes without visitors, and then the
 # first person to open the app waits up to a minute. A light /health call
-# every 10 minutes keeps it awake. One free service running all month is
+# every 10 minutes would keep it awake, but GitHub often runs this only every
+# few hours, so the app and the judges page also wake the server when opened. One free service running all month is
 # about 744 hours, inside Render's 750 free hours.
 name: keep server awake
 

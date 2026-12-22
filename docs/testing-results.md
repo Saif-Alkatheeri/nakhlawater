@@ -79,17 +79,17 @@ We sent the owner three questions on WhatsApp, 11 days after the test. He agreed
 
 ## Worker card check, added 23 Dec 2026
 
-Three people were each shown the worker card in their own language. Only the first is a farm worker.
+Saif showed three people an example worker card in their own language and asked them about it. Only the first is a farm worker. He works on the same farm as the owner in session 1, but is not the worker from that call.
 
 | Who | Card | What they said | Translation | Result |
 |---|---|---|---|---|
-| Farm worker, Pakistani | Urdu | «ايوا في معلوم» | "Yes, understood." | Said they understood |
-| Member of the public, Indian | Hindi | «يفهم كلام هذا» | "I understand this." | Said they understood |
-| Member of the public, Bangladeshi | Bengali | «معلوم» | "Understood." | Said they understood |
+| Farm worker, Pakistani | Urdu | «ايوا في معلوم» | "Yes, understood." | Answered correctly, said they understood |
+| Member of the public, Indian | Hindi | «يفهم كلام هذا» | "I understand this." | Answered correctly, said they understood |
+| Member of the public, Bangladeshi | Bengali | «معلوم» | "Understood." | Answered correctly, said they understood |
 
 **What it does not prove:**
 
-- Saying "understood" is not the same as reading the valve, time and minutes correctly.
+- It was a short check with an example card. Nobody watched them water with it.
 - Two of the three do not work on a farm.
 - It is not a translation review: nobody checked the wording line by line.
 

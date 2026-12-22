@@ -38,7 +38,18 @@
     td.d { white-space: nowrap; }
     img { max-width: 100%; border-radius: 12px; }
     li { margin-bottom: 6px; }
-    @media (max-width: 560px) { h1 { font-size: 1.6rem; } }
+    .src { font-size: .8rem; margin-inline-start: 3px; text-decoration: none; padding: 4px; }
+    .refs { font-size: .86rem; color: var(--ink-2); }
+    summary { cursor: pointer; color: var(--palm); font-weight: 600; padding: 10px 0; }
+    @media (max-width: 560px) {
+      h1 { font-size: 1.6rem; }
+      .log tr:first-child { display: none; }
+      .log tr { display: block; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+      .log td { display: block; padding: 0; border: 0; }
+      .log td.d { font-size: .8rem; color: var(--ink-2); }
+      .log td:last-child { font-size: .88rem; color: var(--ink-2); }
+      .log td:last-child::before { content: "Why: "; font-weight: 600; }
+    }
   </style>
 </head>
 <body>
@@ -47,13 +58,21 @@
   <p class="lead">It then turns that into minutes per valve, on a card the farm worker can read in their own language. It is free and needs no hardware.</p>
   <div class="btns">
     <a class="main" href="./?example">Open a full example (one tap)</a>
-    <a href="https://youtu.be/LBtQ01GgtDM">Demo video, 3 min</a>
+    <a href="https://youtu.be/LBtQ01GgtDM">Demo video, 3 min (19 Dec version)</a>
     <a href="https://youtu.be/t-XQk-VLARg">Field test video</a>
     <a href="https://github.com/Saif-Alkatheeri/nakhlawater">Code</a>
   </div>
 
   <h2>The problem, and who has it</h2>
-  <p>Date farm owners in Liwa, and the workers who open the valves every day, water by habit. Most have no water meter.</p>
+  <p>Date farm owners in Liwa, and the workers who open the valves every day, mostly water by habit.</p>
+  <ul>
+    <li><strong>Here in Mezaira'a, groundwater fell 4 to 8 metres</strong> between 2005 and 2013, the fastest drop in Liwa.<a class="src" href="https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf">[1]</a></li>
+    <li><strong>About 7,100 farms</strong> are in Liwa (2016 figure, may include abandoned ones), and their wells had no meters then.<a class="src" href="https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf">[1]</a></li>
+    <li><strong>Often one worker waters 2 or 3 farms</strong>, which leads to over-watering.<a class="src" href="https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf">[1]</a></li>
+    <li><strong>About three times</strong> what the palms needed was being applied in a UAE field study.<a class="src" href="https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms">[2]</a></li>
+    <li><strong>Around 60% of surface soil samples in Al Dhafra</strong> are already very highly saline.<a class="src" href="https://gulfnews.com/uae/environment/abu-dhabi-turns-to-artificial-intelligence-to-tackle-soil-salinity-crisis-1.500278606">[3]</a></li>
+  </ul>
+  <p class="refs">[1] IWMI report on Liwa's groundwater, 2016. [2] The National, 2022. [3] Gulf News, 2025.</p>
   <p>The usual advice is "use less water". In Liwa that can do harm, because the irrigation water is salty:</p>
   <div class="zones" role="img" aria-label="Too little water: salt builds up. Safe. Too much: water wasted.">
     <div><strong>Too little</strong>salt stays at the roots</div>
@@ -70,7 +89,7 @@
   <blockquote><p class="ar" lang="ar">ويوم مريت عالاماكن اللي طلعها التطبيق، شفت كم نخلة اضعف عن اللي حولها بس مادري شو السبب.</p><p>"And when I passed by the places the app showed, I saw a few palms weaker than the ones around them, but I don't know why."</p></blockquote>
   <blockquote><p class="ar" lang="ar">بستخدمه مرة ثانية ان شاء الله، سهل علي اطرش الجدول للعامل واعرف وين اروح اشيك بنفسي.</p><p>"I'll use it again, God willing. It made it easy for me to send the schedule to the worker and to know where to go and check myself."</p></blockquote>
   <details><summary>See the message (in Arabic, phone number removed)</summary><p><img src="img/owner-reply.jpg" alt="WhatsApp messages in Arabic: three questions to the farm owner, and his answers quoted above" width="760" height="936" loading="lazy" /></p></details>
-  <p><strong>Worker card check, added 23 December 2026.</strong> Three people were each shown the card in their own language. All three said they understood it. Only the first is a farm worker.</p>
+  <p><strong>Worker card check, added 23 December 2026.</strong> Three people were each shown an example card in their own language. All three answered correctly when asked about it, and said they understood. Only the first is a farm worker. He works on the same farm as the owner above, but is not the worker from 11 December.</p>
   <div class="scroll"><table>
     <tr><th>Who</th><th>Card</th><th>What they said</th></tr>
     <tr><td>Farm worker, Pakistani</td><td>Urdu</td><td><span lang="ar" dir="rtl">ايوا في معلوم</span><br />"Yes, understood."</td></tr>
@@ -81,7 +100,7 @@
     <h3 style="margin-top:0">What this does not prove</h3>
     <ul>
       <li>The farm results come from one farm and one owner's own account. Nobody measured litres before and after.</li>
-      <li>Saying "understood" is not the same as following the card correctly, and two of the three people in the card check do not work on a farm.</li>
+      <li>The card check was short and used an example card. Two of the three people do not work on a farm, and nobody watched them water with it.</li>
       <li>His farm was already in the safe range (10 minutes per valve; the card said 9), so we do not claim that he saved water.</li>
       <li>He saw weaker palms at the flagged places. We did not inspect them, and the cause is unknown.</li>
     </ul>
@@ -90,28 +109,35 @@
 
   <h2 id="since">Improved since 19 December</h2>
   <!--CHANGELOG-->
-<div class="scroll"><table>
+<p>15 dated changes. The six that matter most:</p>
+<div class="scroll"><table class="log">
 <tr><th>Date</th><th>What changed</th><th>Why</th></tr>
 <tr><td class="d">22 Dec</td><td><strong>Farm owner's follow-up.</strong> He sent the card to his worker, who followed it, and he saw a few weaker palms at the places the satellite check flagged (his own account, nothing measured).</td><td>We did not know what happened after the 11 December test.</td></tr>
-<tr><td class="d">22 Dec</td><td><strong>Full self-review on a phone, English and Arabic.</strong> Listed 20 problems, then fixed the biggest first.</td><td>We wanted to find them before a farmer does.</td></tr>
-<tr><td class="d">23 Dec</td><td><strong>Worker card shown to three people.</strong> A Pakistani farm worker (Urdu) and two members of the public, Indian (Hindi) and Bangladeshi (Bengali), each said they understood the card in their language.</td><td>Our 11 December test only covered the Urdu card.</td></tr>
-<tr><td class="d">23 Dec</td><td><strong>One-valve trial card.</strong> For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial.</td><td>The advice said "try one valve first" but the card cut every valve.</td></tr>
-<tr><td class="d">23 Dec</td><td><strong>Example farm in one tap.</strong> A full result with made-up numbers, always labelled as an example; the map opens on palm farms.</td><td>Trying the app needed a farm to draw and numbers to type.</td></tr>
-<tr><td class="d">23 Dec</td><td><strong>"Too little / safe / too much" picture.</strong> The first thing in the result, with a marker for the farm today.</td><td>The main idea was hidden at the bottom of the page.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>Worker card shown to three people.</strong> A Pakistani farm worker (Urdu) and two members of the public, Indian (Hindi) and Bangladeshi (Bengali), each answered correctly about an example card in their language and said they understood.</td><td>Our 11 December test only covered the Urdu card.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>The phone does the maths.</strong> The result no longer needs our server: about 0.1 s instead of up to 29 s when the server was asleep. 1,008 test farms give identical answers on the phone and the server.</td><td>One sleeping free server could stop the whole app.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Real weather for this week.</strong> The phone asks the weather service directly.</td><td>We found our server was often refused and used a typical monthly average instead.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>One-valve trial card.</strong> For a big cut (40% or more) the worker card now changes valve 1 only; a second card covers all valves after the trial.</td><td>The advice said "try one valve first" but the card cut every valve.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>"Too little / safe / too much" picture.</strong> The first thing in the result, with a marker for the farm today.</td><td>The main idea was hidden at the bottom of the page.</td></tr>
+</table></div>
+<details><summary>See the other 9 changes</summary>
+<div class="scroll"><table class="log">
+<tr><th>Date</th><th>What changed</th><th>Why</th></tr>
+<tr><td class="d">22 Dec</td><td><strong>Full self-review on a phone, English and Arabic.</strong> Listed 20 problems, then fixed the biggest first.</td><td>We wanted to find them before a farmer does.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>Example farm in one tap.</strong> A full result with made-up numbers, always labelled as an example; the map opens on palm farms.</td><td>Trying the app needed a farm to draw and numbers to type.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Palm size question.</strong> Big, full palms now get a higher range, based on 10 commercial Abu Dhabi farms (Al-Muaini et al. 2019).</td><td>Those palms drink about twice as much as research-station palms, so the old range could have been too low for them.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Corrected citations.</strong> Each number now points to the right one of three 2019 papers, and the method page says we read their abstracts.</td><td>The README linked the wrong paper for the sap-flow numbers.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Shorter, clearer result.</strong> Order is now: where you stand, what to do, savings, worker card, satellite; the details are one tap away. The worker languages are six visible buttons, and a button jumps to the orange places on the map.</td><td>Savings and the worker card were buried under a long text.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Errors and Arabic.</strong> Errors appear in the step they are about. Arabic phones open in Arabic, the salinity unit is no longer cut off, and the map scale reads correctly.</td><td>A missing palm count showed its error at the bottom of the page.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Opens without internet.</strong> After the first visit the app opens and calculates offline for saved farms, and can be added to the home screen. The map and satellite check still need a connection.</td><td>Farms can have a weak signal, and the app could not start if one outside website was blocked.</td></tr>
 <tr><td class="d">23 Dec</td><td><strong>Page for judges.</strong> Proof, limits, running costs, next steps and claims anyone can test.</td><td>This was missing from the README.</td></tr>
+<tr><td class="d">23 Dec</td><td><strong>Second review, as a strict judge.</strong> The problem now has local figures with sources, savings are shown as "about" figures, and in the Arabic app the worker card starts in Arabic.</td><td>The judges page described the problem without one number.</td></tr>
 </table></div>
+</details>
 <!--/CHANGELOG-->
 
   <h2>Why the numbers can be trusted</h2>
   <p>A four-year UAE study (Al-Muaini et al., <em>Agricultural Water Management</em> 211, 2019) recommends the same recipe: follow the weather, then add 25% for washing salt and 25% for safety. It puts the saving at 25–50% of current practice. That is the study's result, not ours.</p>
-  <p>Every number in the app is a range with its source, and the <a href="https://github.com/Saif-Alkatheeri/nakhlawater/blob/main/docs/METHOD.md">method page</a> lists what it cannot tell you.</p>
+  <p>The safe amount of water is always shown as a range with its sources, and the <a href="https://github.com/Saif-Alkatheeri/nakhlawater/blob/main/docs/METHOD.md">method page</a> lists what it cannot tell you.</p>
 
   <h2>How it runs, and who pays</h2>
   <div class="scroll"><table>
@@ -127,7 +153,7 @@
   <h2>Next steps in Al Dhafra</h2>
   <ol>
     <li><strong>One-valve trial</strong> on one to three Liwa farms for two to four weeks. Record minutes, pump hours and soil moisture for the trial valve and a normal valve.</li>
-    <li><strong>Card check</strong> with at least five workers: "When does valve 2 start, and for how many minutes?"</li>
+    <li><strong>Card check</strong> with at least five farm workers (one done so far): "When does valve 2 start, and for how many minutes?"</li>
     <li><strong>Method review</strong> by a date palm or irrigation specialist.</li>
     <li><strong>Offer it</strong> to an extension service with those results in hand.</li>
   </ol>
@@ -141,7 +167,11 @@
     <tr><td>Salt does not build up</td><td>Lab test of root-zone soil salinity before and after a season</td><td>Salinity rises more than on the normal valve</td></tr>
     <tr><td>Orange zones are worth a walk</td><td>Visit 10 orange and 10 other spots without knowing which is which</td><td>Weak palms are just as common in the other spots</td></tr>
   </table></div>
-  <p style="margin-top:12px">None of these five has been fully tested yet.</p>
+  <p style="margin-top:12px">None of these five has been fully tested yet. The furthest along is the worker card: 3 of 3 people answered correctly, but only one was a farm worker.</p>
 </main>
+<script>
+  // The satellite check uses a free server that sleeps when idle. Wake it while the judge reads.
+  fetch("https://nakhlawater.onrender.com/health").catch(function () {});
+</script>
 </body>
 </html>

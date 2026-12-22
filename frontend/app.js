@@ -578,7 +578,7 @@ $("farmDel").addEventListener("click", () => {
 function save() {
   try {
     collectFarm();
-    const data = { lang: LANG, cardLang, farms, cur: curFarm };
+    const data = { lang: LANG, cardLang: pickedCardLang, farms, cur: curFarm };
     localStorage.setItem(STORE_KEY, JSON.stringify(data));
   } catch { /* storage unavailable: fine */ }
 }
@@ -598,7 +598,7 @@ function restore() {
       for (const f of FIELDS) if (data[f] != null && data[f] !== "") fields[f] = data[f];
       farms = [{ name: "", farm: data.farm || null, fields }];
     }
-    if (data.cardLang && WORKER[data.cardLang]) cardLang = data.cardLang;
+    if (data.cardLang && WORKER[data.cardLang]) pickedCardLang = data.cardLang;
     LANG = data.lang || "en"; // so default farm names come out in the right language
     loadFarm(Math.min(Math.max(0, data.cur | 0), farms.length - 1));
     return data.lang || "en";
@@ -857,10 +857,14 @@ function renderResult(data) {
   const s = data.savings;
   if (s && s.percent > 0 && data.current.status === "over") {
     out.append(el("h3", null, t(trialSchedule(data) ? "save_title_after" : "save_title")));
+    // "~": these come from the middle of a range, so never show them as exact.
+    const about = (v) => `~${v >= 2 ? fmt(Math.round(v)) : v.toFixed(1)}`;
     const tiles = el("div", "tiles");
-    for (const [v, k] of [[`${Math.round(s.percent)}%`, "save_pct"], [fmt(s.farm_m3_week), "save_m3"], [s.pump_hours_week_saved.toFixed(1), "save_pump"]]) {
+    for (const [v, k] of [[`${about(s.percent)}%`, "save_pct"], [`~${fmt(s.farm_m3_week)}`, "save_m3"], [about(s.pump_hours_week_saved), "save_pump"]]) {
       const tile = el("div", "tile");
-      tile.append(el("span", "tile-num", v), el("span", "tile-lbl", t(k)));
+      const num = el("span", "tile-num", v);
+      num.dir = "ltr";
+      tile.append(num, el("span", "tile-lbl", t(k)));
       tiles.append(tile);
     }
     out.append(tiles);
@@ -1035,7 +1039,9 @@ function renderActions() {
 }
 
 // ---------- Worker schedule card ----------
-let cardLang = "en";
+// Until a worker language is picked, the card follows the app's own language.
+let pickedCardLang = null;
+const cardLang = () => pickedCardLang || LANG;
 let cardMode = "trial";   // big cuts: "trial" (valve 1 only) or "all"
 
 function cardLines(sched, lang) {
@@ -1071,12 +1077,12 @@ function renderCard(data) {
     if (words.name !== b.textContent) { const own = el("span", null, words.name); own.lang = code; b.append(own); }
     b.type = "button";
     b.dataset.lang = code;
-    b.addEventListener("click", () => { cardLang = code; markLang(); draw(); save(); });
+    b.addEventListener("click", () => { pickedCardLang = code; markLang(); draw(); save(); });
     pick.append(b);
   }
   const markLang = () => pick.querySelectorAll("button").forEach((b) => {
-    b.classList.toggle("on", b.dataset.lang === cardLang);
-    b.setAttribute("aria-pressed", b.dataset.lang === cardLang);
+    b.classList.toggle("on", b.dataset.lang === cardLang());
+    b.setAttribute("aria-pressed", b.dataset.lang === cardLang());
   });
   markLang();
   wrap.append(pick);
@@ -1107,7 +1113,7 @@ function renderCard(data) {
   wrap.append(card, actions, el("p", "hint small", t("card_assume")));
 
   const draw = () => {
-    const lang = cardLang;
+    const lang = cardLang();
     const sched = schedule();
     card.replaceChildren();
     card.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
@@ -1134,7 +1140,7 @@ function renderCard(data) {
   };
   draw();
 
-  const text = () => cardLines(schedule(), cardLang).join("\n");
+  const text = () => cardLines(schedule(), cardLang()).join("\n");
   const wa = el("a", "btn wa", t("share_wa"));
   wa.target = "_blank";
   wa.rel = "noopener";
