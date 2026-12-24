@@ -24,3 +24,10 @@ test("the deploy stamps the page and the offline worker with the same version", 
   assert.match(yml, /VERSION = .*GITHUB_SHA::7.*sw\.js/);
   assert.match(yml, /GITHUB_SHA::7.*frontend\/\*\.html/);
 });
+
+test("a file that fails to load makes the page try again, and never in an endless loop", () => {
+  const html = read("index.html"), at = html.indexOf('addEventListener("error"');
+  assert.ok(at > 0 && at < html.indexOf('rel="stylesheet"') && at < html.indexOf("<script src="), "must come before the files it watches");
+  assert.match(html, /if \(n >= 2\) return;/);
+  assert.match(read("style.css"), /#map \{[^}]*overflow: hidden/);
+});

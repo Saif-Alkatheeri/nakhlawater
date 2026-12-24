@@ -6,6 +6,27 @@
   <meta name="description" content="Free irrigation advisor for Liwa date palm farms: the least water that is still safe for salty soil." />
   <meta name="theme-color" content="#2f6b3a" />
   <title>NakhlaWater</title>
+  <script>
+    // If the host fails to send one of our files, load the page again (twice at
+    // most) instead of leaving a broken one. Once every file arrives, start fresh.
+    (function () {
+      var KEY = "nakhlawater:reloads", failed = false;
+      addEventListener("error", function (e) {
+        var f = e.target;
+        if (failed || !f || !(f.tagName === "SCRIPT" || (f.tagName === "LINK" && f.rel === "stylesheet"))) return;
+        failed = true;
+        try {
+          var n = Number(sessionStorage.getItem(KEY)) || 0;
+          if (n >= 2) return;
+          sessionStorage.setItem(KEY, n + 1);
+          setTimeout(function () { location.reload(); }, 700);
+        } catch (err) { /* no storage: never risk an endless loop */ }
+      }, true);
+      addEventListener("load", function () {
+        if (!failed) try { sessionStorage.removeItem(KEY); } catch (err) { /* fine */ }
+      });
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌴</text></svg>" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/icon-180.png" />
