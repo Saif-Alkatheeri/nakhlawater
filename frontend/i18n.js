@@ -169,7 +169,7 @@ const STRINGS = {
     src_et0_fallback: "Weather: typical Liwa ET0 for this month (live weather was unavailable)",
     src_leaching: "Salt washing: FAO date palm salt-tolerance table (Table 39) and the FAO-29 leaching formula",
     src_safety: "Safety margin: 10–25% (ICBA date palm guideline)",
-    src_ecw: "Salinity: regional estimate for Liwa groundwater (IWMI 2017). Measure the water you irrigate with for a reliable result.",
+    src_ecw: "Salinity: our own estimate for Liwa, where it varies widely from farm to farm (IWMI 2016). Measure the water you irrigate with for a reliable result.",
     src_method_link: "Full method and limitations (GitHub)",
 
     salinity_ok: "Water salinity is within the date palm's no-yield-loss limit.",
@@ -385,7 +385,7 @@ const STRINGS = {
     src_et0_fallback: "الطقس: التبخر المعتاد في ليوا لهالشهر (الطقس المباشر ما كان متوفر)",
     src_leaching: "غسيل الملح: جدول تحمّل نخيل التمر للملوحة من الفاو (الجدول 39) ومعادلة الغسيل في نشرة الفاو 29",
     src_safety: "الزيادة للأمان: 10 إلى 25٪ (دليل إيكبا لنخيل التمر)",
-    src_ecw: "الملوحة: تقدير لماي ليوا الجوفي (IWMI 2017). قيس الماي اللي تسقي فيه عشان نتيجة أدق.",
+    src_ecw: "الملوحة: تقدير من عندنا لماي ليوا، والملوحة تختلف وايد من مزرعة لمزرعة (IWMI 2016). قيس الماي اللي تسقي فيه عشان نتيجة أدق.",
     src_method_link: "طريقة الحساب كاملة وحدودها (GitHub، بالإنجليزي)",
 
     salinity_ok: "ملوحة الماي ضمن الحد اللي ما يقلل إنتاج النخل.",

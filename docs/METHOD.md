@@ -65,13 +65,15 @@ The leaching requirement LR is the fraction of applied water that must drain bel
   LR = ECw / (5 × ECe − ECw)
   ```
 
+  The ICBA date palm guide (2023) gives this same formula for surface irrigation. It also gives one for drip systems, `ECw / (2 × max ECe)`, which asks for less washing. We keep the surface formula for the high end, to be careful.
+
 Applied water must then be `need / (1 − LR)`. LR is capped at 50%.
 
-If the farm has no water test, we use a regional range of **ECw 4–8 dS/m** (Liwa wells vary widely; IWMI 2017). The result is then labelled as an estimate and confidence drops to **low**.
+If the farm has no water test, we use **ECw 4–8 dS/m** (about 2,600–5,100 ppm). **This range is our own choice**, not a figure from a report. The IWMI report on Liwa (2016, p. 40–41) describes farms from about 1,000 ppm to over 22,000 ppm, and says farms with only date palms are mostly in areas above 5,000 ppm (p. 38). Such a farm can be saltier than our range, so a water test matters. Without one, the result is labelled as an estimate and confidence drops to **low**.
 
 ## 4. Safety margin
 
-The ICBA date palm guideline adds a **10–25%** safety factor. The low end of our range uses 10% and the high end 25%.
+The ICBA date palm guide (2023) says to use a **10–25%** safety factor under saline conditions, as a buffer in case watering is not regularly adjusted to the weather. The low end of our range uses 10% and the high end 25%.
 
 ## 5. Putting it together
 
@@ -145,19 +147,20 @@ NDVI is **never converted into litres**: 10 m pixels mix palm canopy with sand. 
 - Research values come mostly from 2016–2022 studies and vary between farms. That is why results are ranges.
 - Very large palms (over about 85,000 L a year) may need more than the app says. The one-valve trial and soil check are there to catch this.
 - Mature palms only. Soil type, intercrops and young offshoots are not modelled yet.
-- The water-salinity default is a wide regional estimate. **Measure your own well.**
+- The water-salinity default is a wide regional estimate. **Measure the water you irrigate with.**
+- The efficiency of the irrigation system is not a separate step, although the ICBA guide includes it. The bucket test measures the water that reaches the palm, so losses in the pipes are already left out, but evaporation from wet soil is not counted separately.
 - Leaching assumes the drainage below the root zone is adequate. Waterlogged or crusted soils need expert advice.
 - Results are estimates and do not replace advice from ADAFSA extension services or an agronomist.
 
 ## Sources
 
-- ICBA, *Date palm guideline*: https://iiqp.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf
+- ICBA, 2023, *How much water do date palms need?* (date palm guide): https://www.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf
 - FAO, *Date Palm Cultivation*, Ch. VI, Tables 38–39: https://www.fao.org/3/Y4360E/y4360e0a.htm
 - Ayers & Westcot, *Water quality for agriculture*, FAO Irrigation & Drainage Paper 29
 - Al-Muaini et al. 2019a, *Irrigation management with saline groundwater of a date palm cultivar in the hyper-arid UAE*, Agricultural Water Management 211, 123–131: https://doi.org/10.1016/j.agwat.2018.09.042
 - Al-Muaini et al. 2019b, *Water requirements for irrigation with saline groundwater of three date-palm cultivars*, Agricultural Water Management 222, 213–220: https://doi.org/10.1016/j.agwat.2019.05.022
 - Al-Muaini et al. 2019c, *Water use and irrigation requirements for date palms on commercial farms in the hyper-arid UAE*, Agricultural Water Management 223, 105702: https://doi.org/10.1016/j.agwat.2019.105702
 - ICBA sap-flow study, The National, 2022: https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms
-- IWMI, *Groundwater governance in Liwa oasis*, 2017: https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf
+- Fragaszy and McDonnell, IWMI, December 2016, *Oasis at a Crossroads: Agriculture and Groundwater in Liwa*: https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf
 - Open-Meteo, FAO-56 reference evapotranspiration: https://open-meteo.com/
 - Copernicus Sentinel-2 L2A, via Microsoft Planetary Computer: https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a

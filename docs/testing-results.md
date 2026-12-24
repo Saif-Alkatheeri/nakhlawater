@@ -9,6 +9,7 @@ How NakhlaWater was tested, what testers said, and what we changed because of it
 | 1 | 11 Dec 2026 | Date palm farm owner (UAE), on his own phone | Arabic UI | Drew farm, palms, salinity, bucket timer, current routine, result, worker card | No | "Everything is simple, everything is easy." Suggested supporting **more than one farm**. | Several farms per phone; step and card now always show the same minutes; watering-time tip |
 | 2 | 11 Dec 2026 | His farm worker (Pakistani), on the same call | Urdu worker card | Was shown the schedule card in Urdu | No | Said he understood it | (none needed) |
 | 3 | 22 Dec 2026 | The same farm owner, follow-up by message | Arabic | Answered three questions about what happened after the test | n/a | The worker followed the schedule; a few weaker palms at the flagged places; will use it again | (none needed) |
+| 4 | added 23 Dec 2026 | Three people: a Pakistani farm worker, and an Indian and a Bangladeshi member of the public | Urdu, Hindi, Bengali worker cards | Gave valve 2's start time and minutes from an example card | No | All three correct; said they understood | (none needed) |
 
 ## Session 1: farm owner and worker, 11 Dec 2026
 

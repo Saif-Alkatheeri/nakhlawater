@@ -29,7 +29,7 @@ A free, no-hardware irrigation advisor for date palm farms in Liwa oasis, Al Dha
 
 In Mezaira'a, the centre of Liwa, **groundwater fell 4 to 8 metres between 2005 and 2013**. Salty water and salty soil are the main reason farmland is abandoned in Abu Dhabi, and in Liwa one worker often waters two or three farms ([IWMI, 2016](https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf)). A UAE field study found **about three times** what date palms need being applied ([The National, 2022](https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms)), and around 60% of surface soil samples in Al Dhafra are already very highly saline ([Gulf News, 2025](https://gulfnews.com/uae/environment/abu-dhabi-turns-to-artificial-intelligence-to-tackle-soil-salinity-crisis-1.500278606)).
 
-The obvious fix, "use less water", has a trap: **Liwa's irrigation water is saline groundwater.** If a farm gives its palms only what they drink, the salt in that water stays in the root zone and the soil gets saltier every week. Overwatering wastes the aquifer; cutting too far salts the soil.
+The obvious fix, "use less water", has a trap: **much of Liwa's groundwater is salty, and it is getting saltier.** One farm manager in Mezaira'a said his water went from 2,000 to 7,000 ppm in five years (IWMI, p. 41). If a farm with salty water gives its palms only what they drink, the salt in that water stays in the root zone and the soil gets saltier every week. Overwatering wastes the aquifer; cutting too far salts the soil.
 
 ## What NakhlaWater does
 
@@ -87,7 +87,7 @@ safe water / palm / day = (k × ET0) / (1 − LR) × (1 + safety)
 |---|---|---|
 | `k × ET0`: palm need | k = 17–24 L per mm ET0 for normal palms (UAE sap-flow: 60–80 L/day winter, ~180 L/day summer); 24–38 for big, full palms (median 70,000 L/year on 10 commercial farms) | ICBA study 2022; Al-Muaini et al. 2019 |
 | `LR`: salt washing | FAO date palm table (7% at ECw 3.5 dS/m) up to the FAO-29 formula with ECe = 5.3 dS/m | FAO Y4360E Table 39; FAO I&D Paper 29 |
-| Safety margin | 10–25% | ICBA date palm guideline |
+| Safety margin | 10–25% | [ICBA date palm guide, 2023](https://www.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf) |
 
 Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.md)**
 
@@ -101,7 +101,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | Sentinel-2 satellite check: 3-pass median, edge-pixel handling, same-pixel trend (relative only) | ✅ done |
 | "What to do this week" actions, GPS corner walking, "This week" background | ✅ done |
 | Calculation on the phone, opens offline, one-valve trial card, palm size (since 19 December) | ✅ live |
-| Field tests with farm owners and workers ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ owner + worker tested 11 Dec; owner follow-up 22 Dec; card shown to 3 people (1 farm worker) |
+| Field test with one farm owner and his worker ([results](docs/testing-results.md), [protocol](docs/field-testing.md)) | ✅ tested 11 Dec; owner follow-up 22 Dec; card shown to 3 more people (1 farm worker) |
 | Several farms per phone, from tester feedback | ✅ done |
 | Public deployment: [GitHub Pages](https://saif-alkatheeri.github.io/nakhlawater/) (page) + [Render](https://nakhlawater.onrender.com) (API, also serves the page) | ✅ live |
 | [Demo video](https://youtu.be/LBtQ01GgtDM) | ✅ done |
@@ -126,6 +126,7 @@ Full derivation, worked example and limitations: **[docs/METHOD.md](docs/METHOD.
 | 23 Dec | **Opens without internet.** After the first visit the app opens and calculates offline for saved farms, and can be added to the home screen. The map and satellite check still need a connection. | Farms can have a weak signal, and the app could not start if one outside website was blocked. |
 | 23 Dec | **Page for judges.** Proof, limits, running costs, next steps and claims anyone can test. | This was missing from the README. |
 | 23 Dec | **Second review, as a strict judge.** The problem now has local figures with sources, savings are shown as "about" figures, and in the Arabic app the worker card starts in Arabic. | The judges page described the problem without one number. |
+| 24 Dec | **Final check of every page, source and language.** The page now repairs itself if one of its files fails to load. Sources were re-read: dead link replaced, tool comparison corrected, salinity estimate marked as our own choice, privacy page completed. In the Urdu WhatsApp text the word for "week" also meant "Saturday", so it now says "date". | We wanted every line to be one we can defend. |
 <!--/CHANGELOG-->
 
 ## What real users did
@@ -230,26 +231,26 @@ docs/              method, field-testing protocol, translations
 
 ## How NakhlaWater fits with existing tools
 
-| | Needs hardware | Liwa | Salinity / leaching | Worker languages |
-|---|---|---|---|---|
-| DoE / ADAFSA smart meters | yes | not yet | no | no |
-| EAD crop water calculator | no | generic, yearly | not farm-specific | no |
-| Commercial sensor / satellite apps (e.g. CropX, Farmonaut) | often | generic | no | no |
-| **NakhlaWater** | **no** | **yes** | **yes** | **yes** |
+| | What the farm needs | What it tells you |
+|---|---|---|
+| Department of Energy / ADAFSA smart meters ([WAM, 2025](https://www.wam.ae/en/article/15x7qzq-ai-powered-smart-metre-project-launched-abu-dhabi)) | An AI water meter. Started on 80 farms in Al Wathba, with Al Nahda and Al Rahba named next | How much water the farm **uses** |
+| EAD crop calculator ([The National, 2022](https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms)) | Nothing to install | How much water a crop needs over a **year**, for planning |
+| Soil sensors, e.g. CropX ([data sheet](https://cropx.com/wp-content/uploads/2023/04/CropX-Soil-Sensor_Info-Sheet_EMAIL.pdf)) | Sensors in the soil | Moisture, temperature and salinity **where the sensor is** |
+| **NakhlaWater** | **A phone and a bucket** | **Too little, safe or too much this week, then minutes per valve on a card in 6 languages** |
 
-NakhlaWater **complements** smart meters: meters measure what a farm *uses*, while NakhlaWater estimates what it *needs*.
+These tools can work together. A meter shows what a farm *uses* and a sensor shows what happens in the soil; NakhlaWater estimates what the palms *need*. A salt reading makes our answer more precise.
 
 ## Privacy
 
-There are no accounts and no tracking. The calculation runs on the phone. The farm outline is sent to our server only for the satellite check, and the weather service gets the position rounded to about 1 km. See [SECURITY.md](SECURITY.md).
+There are no accounts and no tracking. The calculation runs on the phone. The farm outline is sent to our server only for the satellite check, which keeps its result for a short time so it does not repeat the work. The weather service gets the position rounded to about 1 km. See [SECURITY.md](SECURITY.md).
 
 ## Key sources
 
-- ICBA, *Date palm guideline*: [PDF](https://iiqp.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf)
+- ICBA, 2023, *How much water do date palms need?* (date palm guide): [PDF](https://www.biosaline.org/sites/default/files/2023-11/date-palm-guideline.pdf)
 - FAO, *Date Palm Cultivation*, salt tolerance (Table 39): [link](https://www.fao.org/3/Y4360E/y4360e0a.htm)
 - Al-Muaini et al. 2019, *Agricultural Water Management*: [vol. 211](https://doi.org/10.1016/j.agwat.2018.09.042) (four-year irrigation study), [vol. 222](https://doi.org/10.1016/j.agwat.2019.05.022) (three cultivars), [vol. 223](https://doi.org/10.1016/j.agwat.2019.105702) (10 commercial farms)
 - ICBA sap-flow study (~3× overuse): [The National, 2022](https://www.thenationalnews.com/uae/environment/2022/02/25/software-could-help-to-save-up-to-80-per-cent-of-water-used-on-uae-farms)
-- IWMI, *Groundwater governance in Liwa oasis*: [PDF](https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf)
+- Fragaszy and McDonnell, IWMI, December 2016, *Oasis at a Crossroads: Agriculture and Groundwater in Liwa*: [PDF](https://gw-mena.iwmi.org/wp-content/uploads/sites/3/2017/04/Rep.15-Groundwater-governance-in-Liwa-oasis-report_final_cover.pdf). Used here: farms and labour (p. 30, 38), few farms measure water (p. 39), salinity on farms (p. 40–41), falling groundwater (p. 47)
 
 > Results are estimates. They do not replace advice from ADAFSA extension services or an agronomist.
 

@@ -20,18 +20,18 @@ The Arabic app is called **ماي النخل** ("the palms' water"). All of it i
 
 ## Review status
 
-The one-valve trial line on the worker card (`trial_note`) and the new interface texts were added on 23 December 2026 and have **not** been checked by a native speaker yet.
+**No language has had a line-by-line check by a native speaker yet.** That is needed before the card is used widely, because a wrong irrigation instruction wastes water or harms palms. What has happened so far is smaller: a few people read a card in their language and understood it ([testing results](testing-results.md)).
 
-The non-English texts are first drafts and **must be checked by a native speaker** before the card is given to real workers. A wrong irrigation instruction wastes water or harms palms.
+| Language | Used by real people | Line-by-line check |
+|---|---|---|
+| English | Written in English first | n/a |
+| Arabic | A farm owner used the interface on 11 Dec 2026. A local reviewer corrected the wording the same day | Not yet for lines added since 23 Dec 2026 |
+| Urdu | Two farm workers said they understood the card (added 11 and 23 Dec 2026); the second also gave the time and minutes correctly | Not yet |
+| Hindi | One person gave the time and minutes correctly (added 23 Dec 2026) | Not yet |
+| Bengali | One person gave the time and minutes correctly (added 23 Dec 2026) | Not yet |
+| Malayalam | Nobody yet | Not yet |
 
-| Language | Interface | Worker card | Checked by | Date |
-|---|---|---|---|---|
-| English | ✅ | ✅ | n/a | |
-| Arabic | draft | draft | | |
-| Urdu | n/a | draft | | |
-| Hindi | n/a | draft | | |
-| Malayalam | n/a | draft | | |
-| Bengali | n/a | draft | | |
+On 24 December 2026 the date line of the Urdu WhatsApp text changed from «ہفتہ» to «تاریخ» ("date"), because «ہفتہ» means both "week" and "Saturday".
 
 To review a language: open `frontend/i18n.js`, read the block for that language, and correct it. Keep `{n}`, `{m}` and `{date}` exactly as they are. Then add your name or initials to the table above.
 

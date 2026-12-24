@@ -82,14 +82,14 @@ SAFETY_FACTOR_HIGH = 0.25
 ICBA_SAFETY_SOURCE = "ICBA date palm guideline: 10-25% safety factor"
 
 # --- Default water salinity when the farm has no test --------------------
-# Liwa groundwater salinity varies widely between wells (IWMI 2017, Liwa
-# groundwater governance report). Without a test we use a wide regional
-# range and mark it clearly as an estimate.
+# Liwa groundwater salinity varies widely between wells: about 1,000 to over
+# 22,000 ppm on farms described by IWMI (2016, p. 40-41). Without a test we use
+# 4-8 dS/m. That range is our own choice, and is always marked as an estimate.
 DEFAULT_ECW_LOW = 4.0
 DEFAULT_ECW_HIGH = 8.0
 DEFAULT_ECW_SOURCE = (
-    "Regional estimate for Liwa wells (IWMI 2017); measure your own well "
-    "water (ADAFSA test or EC meter) for a reliable result"
+    "Our estimate for Liwa, where wells vary widely (IWMI 2016); measure the "
+    "irrigation water (ADAFSA test or EC meter) for a reliable result"
 )
 
 # --- Fallback weather -------------------------------------------------------
