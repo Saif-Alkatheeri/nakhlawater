@@ -64,16 +64,16 @@ flowchart LR
 | 📏 **Honest numbers** | every result is a range with its source and a confidence level; nothing is shown more precisely than the research supports |
 | 🌐 **Arabic interface** | full right-to-left Arabic interface, *ماي النخل*, in light Emirati wording that Liwa owners use day to day |
 <details open>
-<summary><b>Satellite check on a real Liwa farm (Sentinel-2, 28 Nov – 6 Dec 2026, 3 passes combined)</b></summary>
+<summary><b>Satellite check on the built-in example: a real palm block in Liwa (Sentinel-2, 16–21 Dec 2026, 3 passes combined)</b></summary>
 
-![Orange cells mark parts of the farm that look weaker than the rest; the panel shows the image dates, the honest caveats and the one-month trend](docs/satellite.jpg)
+![Orange cells mark parts of the farm that look weaker than the rest; the panel shows the image dates and what the check can and cannot tell](docs/satellite.jpg)
 
 </details>
 
 <details>
-<summary><b>Desktop view</b></summary>
+<summary><b>Desktop view (24 December, example numbers)</b></summary>
 
-![Desktop view with farm outline on satellite imagery and the result panel](docs/desktop.jpg)
+![Desktop view: the farm on the map, the "too little, safe or too much" picture and the steps for this week](docs/desktop.jpg)
 
 </details>
 
