@@ -25,10 +25,7 @@ function applyLang(lang) {
   updateDrawLabel();
   updateAreaOut();
   renderBgSwitch();
-  if (timerStart === null) {
-    const secs = parseFloat($("seconds").value);
-    $("timerOut").textContent = `${(secs > 0 ? secs : 0).toFixed(1)} ${t("unit_s")}`;
-  }
+  showSeconds();
   if (lastData) renderResult(lastData);
   renderFarmBar();
   save();
@@ -429,6 +426,21 @@ function tick() {
   $("timerOut").textContent = `${((performance.now() - timerStart) / 1000).toFixed(1)} ${t("unit_s")}`;
   timerRaf = requestAnimationFrame(tick);
 }
+// The clock shows the seconds saved for this farm, unless it is running.
+function showSeconds() {
+  if (timerStart !== null) return;
+  const secs = parseFloat($("seconds").value);
+  $("timerOut").textContent = `${(secs > 0 ? secs : 0).toFixed(1)} ${t("unit_s")}`;
+}
+function resetTimer() {
+  cancelAnimationFrame(timerRaf);
+  timerStart = null;
+  $("timerOut").textContent = `0.0 ${t("unit_s")}`;
+  const btn = $("timerBtn");
+  btn.dataset.i18n = "timer_start";
+  btn.textContent = t("timer_start");
+  btn.classList.remove("running");
+}
 $("timerBtn").addEventListener("click", () => {
   const btn = $("timerBtn");
   if (timerStart === null) {
@@ -449,15 +461,7 @@ $("timerBtn").addEventListener("click", () => {
     save();
   }
 });
-$("timerReset").addEventListener("click", () => {
-  cancelAnimationFrame(timerRaf);
-  timerStart = null;
-  $("timerOut").textContent = `0.0 ${t("unit_s")}`;
-  const btn = $("timerBtn");
-  btn.dataset.i18n = "timer_start";
-  btn.textContent = t("timer_start");
-  btn.classList.remove("running");
-});
+$("timerReset").addEventListener("click", resetTimer);
 
 // ---------- Save / restore (this device only) ----------
 // Several farms (suggested by a farm owner in testing): each keeps
@@ -491,6 +495,8 @@ function loadFarm(i) {
   curFarm = i;
   const f = farms[i];
   for (const k of FIELDS) $(k).value = f.fields && f.fields[k] != null ? f.fields[k] : FIELD_DEFAULTS[k];
+  resetTimer();
+  showSeconds();
   // Forget the previous farm's result and satellite view.
   lastData = null;
   $("result").hidden = true;
